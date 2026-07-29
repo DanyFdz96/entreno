@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<meta http-equiv="Content-Security-Policy" content="
+  default-src 'none';
+  script-src 'self' 'unsafe-inline';
+  style-src 'unsafe-inline';
+  img-src 'self' data:;
+  connect-src 'self' https://script.google.com https://script.googleusercontent.com;
+  manifest-src 'self';
+  worker-src 'self';
+  base-uri 'none';
+  form-action 'none'">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Entrenamiento — Dany</title>
+<style>
+:root{
+  --bg:#0d1117; --card:#161b22; --card2:#1c2330; --line:#283040;
+  --tx:#e6edf3; --tx2:#8b96a5; --tx3:#5d6673;
+  --acc:#4f9cf9; --ok:#3fb950; --warn:#e3b341; --bad:#f85149; --pur:#a371f7;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--tx);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-size:15px;line-height:1.45;
+  padding-bottom:110px;
+  padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);
+}
+.wrap{max-width:620px;margin:0 auto;padding:0 14px}
+
+/* header */
+header{position:sticky;top:0;z-index:50;background:rgba(13,17,23,.93);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.hd{display:flex;align-items:center;justify-content:space-between;padding:12px 0 8px}
+.hd h1{font-size:17px;margin:0;font-weight:650;letter-spacing:-.2px}
+.hd .sub{font-size:11.5px;color:var(--tx2);margin-top:2px;text-transform:uppercase;letter-spacing:.6px}
+.iconbtn{background:var(--card2);border:1px solid var(--line);color:var(--tx2);border-radius:9px;padding:7px 11px;font-size:13px;cursor:pointer;font-family:inherit}
+.iconbtn:active{background:var(--line)}
+.days{display:flex;gap:5px;padding:0 0 10px;overflow-x:auto;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.dchip{flex:0 0 auto;min-width:46px;text-align:center;padding:7px 4px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:11px;color:var(--tx2);cursor:pointer;transition:.12s}
+.dchip .dn{font-size:10px;letter-spacing:.5px;text-transform:uppercase}
+.dchip .dt{font-size:9.5px;margin-top:3px;opacity:.75}
+.dchip.on{background:var(--acc);border-color:var(--acc);color:#04121f;font-weight:700}
+.dchip.on .dt{opacity:.85}
+.dchip.today:not(.on){border-color:var(--acc);color:var(--acc)}
+
+/* generic */
+.card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px;margin:11px 0}
+.sec-t{font-size:11px;text-transform:uppercase;letter-spacing:1.1px;color:var(--tx3);margin:20px 0 6px;font-weight:700}
+.muted{color:var(--tx2);font-size:13px}
+.tiny{font-size:11.5px;color:var(--tx3)}
+button{font-family:inherit}
+
+/* progress */
+.pbar{height:5px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:9px}
+.pbar>i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s;border-radius:3px}
+
+/* banner */
+.banner{border-radius:12px;padding:12px 13px;margin:11px 0;font-size:13.5px;line-height:1.5;border:1px solid}
+.b-warn{background:rgba(227,179,65,.09);border-color:rgba(227,179,65,.35)}
+.b-pur{background:rgba(163,113,247,.09);border-color:rgba(163,113,247,.35)}
+.b-acc{background:rgba(79,156,249,.09);border-color:rgba(79,156,249,.32)}
+.b-ok{background:rgba(63,185,80,.09);border-color:rgba(63,185,80,.32)}
+.b-bad{background:rgba(248,81,73,.1);border-color:rgba(248,81,73,.38)}
+.banner b{display:block;margin-bottom:3px;font-size:12px;text-transform:uppercase;letter-spacing:.7px}
+.b-warn b{color:var(--warn)} .b-pur b{color:var(--pur)} .b-acc b{color:var(--acc)} .b-ok b{color:var(--ok)} .b-bad b{color:var(--bad)}
+
+/* exercise */
+.blk-lbl{font-size:11px;color:var(--tx3);letter-spacing:1px;text-transform:uppercase;margin:16px 0 5px;font-weight:700;display:flex;align-items:center;gap:7px}
+.blk-lbl:after{content:"";flex:1;height:1px;background:var(--line)}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:13px;margin:8px 0;overflow:hidden}
+.ex.done{border-color:rgba(63,185,80,.4)}
+.ex-h{display:flex;align-items:flex-start;gap:10px;padding:13px 14px;cursor:pointer}
+.ex-n{flex:1;min-width:0}
+.ex-n .nm{font-weight:600;font-size:14.5px;letter-spacing:-.1px}
+.ex-n .pres{font-size:12.5px;color:var(--acc);margin-top:3px;font-weight:600}
+.ex-n .prev{font-size:11.5px;color:var(--tx3);margin-top:3px}
+.chk{flex:0 0 auto;width:23px;height:23px;border-radius:7px;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;color:transparent;margin-top:2px}
+.ex.done .chk{background:var(--ok);border-color:var(--ok);color:#04140a}
+.badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.bdg{font-size:9.5px;font-weight:800;letter-spacing:.6px;padding:2.5px 6px;border-radius:5px;text-transform:uppercase}
+.bdg.tempo{background:rgba(227,179,65,.16);color:var(--warn)}
+.bdg.tendon{background:rgba(248,81,73,.15);color:var(--bad)}
+.bdg.impact{background:rgba(163,113,247,.16);color:var(--pur)}
+.bdg.mov{background:rgba(79,156,249,.15);color:var(--acc)}
+.bdg.tec{background:rgba(139,150,165,.15);color:var(--tx2)}
+.ex-b{border-top:1px solid var(--line);padding:12px 14px;display:none;background:var(--card2)}
+.ex.open .ex-b{display:block}
+.note{font-size:12.8px;color:var(--tx2);line-height:1.55;margin:0 0 8px;padding-left:14px;position:relative}
+.note:before{content:"";position:absolute;left:0;top:7px;width:5px;height:5px;border-radius:50%;background:var(--tx3)}
+.note.hot{color:var(--tx)}
+.note.hot:before{background:var(--warn)}
+
+/* sets grid */
+.sets{margin-top:11px}
+.srow{display:grid;grid-template-columns:26px 1fr 1fr 40px;gap:7px;align-items:center;margin-bottom:6px}
+.srow .sn{font-size:11px;color:var(--tx3);text-align:center;font-weight:700}
+.srow input{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:9px 8px;font-size:15px;text-align:center;font-family:inherit;-moz-appearance:textfield}
+.srow input::-webkit-outer-spin-button,.srow input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.srow input:focus{outline:none;border-color:var(--acc)}
+.srow input::placeholder{color:var(--tx3);font-size:13px}
+.sdone{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 0;text-align:center;font-size:14px;color:var(--tx3);cursor:pointer}
+.sdone.on{background:var(--ok);border-color:var(--ok);color:#04140a}
+.shead{display:grid;grid-template-columns:26px 1fr 1fr 40px;gap:7px;font-size:9.5px;color:var(--tx3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:5px;text-align:center;font-weight:700}
+
+/* buttons */
+.btn{display:block;width:100%;background:var(--acc);color:#04121f;border:none;border-radius:11px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;margin-top:10px}
+.btn.ghost{background:var(--card2);color:var(--tx);border:1px solid var(--line)}
+.btn.sm{padding:10px;font-size:13.5px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+
+/* rest timer bar */
+#rest{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card2);border-top:1px solid var(--line);padding:11px 14px calc(11px + env(safe-area-inset-bottom));display:none;align-items:center;gap:11px}
+#rest.on{display:flex}
+#rest .t{font-size:27px;font-weight:800;font-variant-numeric:tabular-nums;min-width:78px;letter-spacing:-1px}
+#rest .lbl{flex:1;font-size:11.5px;color:var(--tx2);text-transform:uppercase;letter-spacing:.7px}
+
+/* fab */
+#fab{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:55;background:var(--acc);color:#04121f;border:none;border-radius:50%;width:56px;height:56px;font-size:12px;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.45);cursor:pointer;line-height:1.1;transition:bottom .2s}
+body.resting #fab{bottom:calc(88px + env(safe-area-inset-bottom))}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.72);display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{background:var(--card);border-radius:18px 18px 0 0;width:100%;max-width:620px;max-height:88vh;overflow-y:auto;padding:18px 16px calc(24px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.sheet h3{margin:0 0 4px;font-size:17px}
+.grab{width:36px;height:4px;background:var(--line);border-radius:2px;margin:0 auto 14px}
+
+/* slider */
+input[type=range]{width:100%;accent-color:var(--acc);margin:10px 0}
+.kv{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.kv:last-child{border:none}
+.kv span:last-child{font-weight:700;font-variant-numeric:tabular-nums}
+.field{display:block;margin:11px 0}
+.field label{display:block;font-size:11px;color:var(--tx3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:5px;font-weight:700}
+.field input,.field textarea,.field select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--tx);border-radius:9px;padding:11px;font-size:15px;font-family:inherit}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--acc)}
+
+/* big timer */
+.bigT{text-align:center;padding:22px 0}
+.bigT .n{font-size:66px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-3px;line-height:1}
+.bigT .st{font-size:13px;color:var(--tx2);text-transform:uppercase;letter-spacing:1.4px;margin-top:7px;font-weight:700}
+.bigT.work .n{color:var(--bad)}
+.bigT.rest .n{color:var(--ok)}
+
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+th,td{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line)}
+th{font-size:10px;color:var(--tx3);text-transform:uppercase;letter-spacing:.7px}
+td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:4px}
+.bar>i{display:block;height:100%;border-radius:3px}
+</style>
+</head>
+<body>
+
+<div id="lswarn" style="display:none;background:rgba(248,81,73,.14);border-bottom:1px solid rgba(248,81,73,.4);padding:11px 14px;font-size:13px;color:#f85149">
+  <b>El registro no se está guardando.</b> Estás abriendo el archivo localmente (<code>file://</code>) o en modo privado. Súbelo a una URL https y ábrelo desde ahí — instrucciones en LEEME.md.
+</div>
+
+<header>
+  <div class="wrap">
+    <div class="hd">
+      <div>
+        <h1 id="ttl">—</h1>
+        <div class="sub" id="sub">—</div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <span id="syncdot" onclick="openSync()" title="Sin sincronizar" style="width:9px;height:9px;border-radius:50%;background:#5d6673;flex:0 0 auto;cursor:pointer"></span>
+        <button class="iconbtn" onclick="openMob()">Movilidad</button>
+        <button class="iconbtn" onclick="openMenu()">•••</button>
+      </div>
+    </div>
+    <div class="days" id="days"></div>
+  </div>
+</header>
+
+<div class="wrap" id="main"></div>
+
+<button id="fab" onclick="startRest(120)">2:00</button>
+
+<div id="rest">
+  <div class="t" id="restT">0:00</div>
+  <div class="lbl" id="restL">Descanso</div>
+  <button class="iconbtn" onclick="addRest(30)">+30s</button>
+  <button class="iconbtn" onclick="stopRest()">✕</button>
+</div>
+
+<div class="modal" id="modal" onclick="if(event.target.id==='modal')closeModal()">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script>
+/* ============================================================
+   PROGRAMA — Dany. Fuente: Programa_Entrenamiento_Dany.md
+   ============================================================ */
+
+const MG = {pecho:'Pecho',espalda:'Espalda',hombro:'Hombro',biceps:'Bíceps',triceps:'Tríceps',
+            cuadriceps:'Cuádriceps',isquios:'Isquios/Glúteo',gemelo:'Gemelo',core:'Core'};
+const MG_TARGET = {pecho:9,espalda:14,hombro:10,biceps:6,triceps:10,cuadriceps:10,isquios:16,gemelo:6,core:6};
+
+const SESSIONS = {
+  pierna1:{
+    title:'Pierna 1', long:'Fuerza — Pierna 1', mins:'50–55 min', leg:true,
+    blocks:[
+      {label:'Tendón + impacto — antes de todo', rest:60, ex:[
+        {id:'esp1',name:'Sentadilla española isométrica',sets:4,target:'30–45 s',unit:'seg',mg:{cuadriceps:0},
+         badges:[['tendon','Tendón']],alert:'tendon',
+         notes:['Banda anclada atrás a la altura de las rodillas. Rodillas a ~90°. Peso en el mediopié, torso vertical.',
+                'HOT|Esto no es calentamiento: es el tratamiento de tu tendinosis. Los isométricos tienen efecto analgésico inmediato y construyen tolerancia del tendón (Yang 2024, Heliyon).',
+                'Intensidad moderada-alta: debe costar, no debe doler más de 3/10.',
+                'No lo saltes aunque no te duela la rodilla ese día. Especialmente si no te duele.']},
+        {id:'salto1',name:'Saltos — ver fase',sets:3,target:'según fase',unit:'seg',mg:{},
+         badges:[['impact','Impacto óseo']],alert:'salto',jump:true,
+         notes:['HOT|Van con las piernas FRESCAS, antes de la prensa. Saltar cansado es como te lesionas.',
+                'Aterrizaje suave sobre metatarso, rodilla que absorbe, sin ruido seco.',
+                'Descanso completo entre series: el hueso se desensibiliza a los pocos ciclos y necesita pausa para recuperar mecanosensibilidad. 60 saltos en 3 series > 60 saltos seguidos.',
+                'Solo avanzas de fase si llevas 2 semanas sin molestia en la rodilla.']}
+      ]},
+      {label:'A — Súper-serie (A1 → A2 → descanso 90–120 s)', rest:110, ex:[
+        {id:'prensa',name:'Prensa 45°',sets:4,target:'8–12',unit:'reps',mg:{cuadriceps:1,isquios:.5},
+         badges:[['tempo','Tempo 3s'],['tendon','HSR']],alert:'tempo',
+         notes:['HOT|TEMPO: 3 segundos controlados bajando, 1 s de pausa abajo, subida normal. Cuenta en voz baja.',
+                'Esto es carga pesada y lenta (HSR) — el método con más evidencia para tendinopatía a largo plazo.',
+                'Pies a la anchura de hombros, no bajes tanto que la pelvis se despegue del respaldo.',
+                'Referencia tuya: has llegado a 3 discos de 45 lb + 25 lb por lado. Sube con paciencia, 2.5–5% cuando llegues a 12 reps limpias en las 4 series.']},
+        {id:'curlfem',name:'Curl femoral (acostado o sentado)',sets:4,target:'8–12',unit:'reps',mg:{isquios:1},
+         notes:['Controla la bajada 2–3 s. No dejes que el peso caiga.',
+                'Si es sentado, mantén la cadera pegada al respaldo.']}
+      ]},
+      {label:'B — Súper-serie', rest:90, ex:[
+        {id:'rdl',name:'Peso muerto rumano con mancuernas',sets:3,target:'8–10',unit:'reps',mg:{isquios:1},
+         badges:[['tec','Rango completo']],
+         notes:['HOT|Rango completo = ganancia de movilidad. Baja hasta donde llegues SIN redondear la espalda baja. Ese punto es tu límite real y va a mejorar solo.',
+                'Cadera atrás, no es una sentadilla. Rodillas casi fijas, ligeramente flexionadas.',
+                'Mancuernas rozando las piernas todo el recorrido.']},
+        {id:'gemelo1',name:'Elevación de talón de pie',sets:3,target:'10–15',unit:'reps',mg:{gemelo:1},
+         notes:['Pausa de 1 s arriba y 1 s en el estiramiento de abajo.','Rango completo, sin rebotar.']}
+      ]},
+      {label:'C — Core', rest:60, ex:[
+        {id:'pallof',name:'Pallof press (anti-rotación)',sets:3,target:'10 / lado',unit:'reps',mg:{core:1},
+         notes:['De pie, perpendicular a la polea. Extiende los brazos sin dejar que el torso rote.',
+                'La tensión la aguantas con el abdomen y el glúteo, no con los brazos.']}
+      ]}
+    ]
+  },
+
+  torso1:{
+    title:'Torso 1', long:'Fuerza — Torso 1', mins:'50–55 min',
+    blocks:[
+      {label:'A — Súper-serie (descanso 90–120 s)', rest:110, ex:[
+        {id:'pressinc',name:'Press inclinado con mancuernas',sets:3,target:'6–10',unit:'reps',mg:{pecho:1,hombro:.5,triceps:.5},
+         badges:[['tec','Rango completo']],
+         notes:['Banco a 30°, no más. Arriba de 45° se vuelve press de hombro.',
+                'HOT|Baja hasta sentir estiramiento en el pecho — el rango completo bajo carga te da ganancias de movilidad equivalentes a estirar (Alizadeh 2023). Si te falta rango, baja el peso, no el rango.',
+                'Escápulas retraídas y pegadas al banco todo el tiempo.']},
+        {id:'dominada',name:'Dominada con lastre',sets:3,target:'6–10',unit:'reps',mg:{espalda:1,biceps:.5},
+         badges:[['tec','Lastre']],
+         notes:['HOT|Ya sacas 8–10 sin asistencia. Ponle cinturón de lastre o mancuerna entre los pies para quedarte en 6–10.',
+                'Cuando pases de 10 limpias, sube el lastre. Ese es tu indicador de progreso.',
+                'Cuelgue completo abajo (brazos estirados) — también es trabajo de movilidad de hombro.',
+                'Sube llevando los codos a las costillas, no jalando con los brazos.']}
+      ]},
+      {label:'B — Súper-serie', rest:90, ex:[
+        {id:'pressmil',name:'Press militar sentado con mancuernas',sets:3,target:'8–12',unit:'reps',mg:{hombro:1,triceps:.5},
+         badges:[['mov','Movilidad']],
+         notes:['HOT|Este es tu mejor ejercicio de movilidad de hombro disfrazado de fuerza. Extiende COMPLETO arriba, brazos junto a las orejas.',
+                'Si no puedes llegar arriba sin arquear la espalda baja, ese es tu déficit de flexión de hombro. Baja el peso y trabaja el rango.',
+                'Costillas abajo, glúteo apretado, no arquees la lumbar.']},
+        {id:'remomanc',name:'Remo con mancuerna a una mano',sets:3,target:'8–12',unit:'reps',mg:{espalda:1,biceps:.5},
+         notes:['Estiramiento completo abajo, dejando que la escápula se abra.',
+                'Jala hacia la cadera, codo pegado al cuerpo.']}
+      ]},
+      {label:'C — Súper-serie hombro', rest:60, ex:[
+        {id:'lateral',name:'Elevaciones laterales',sets:2,target:'12–15',unit:'reps',mg:{hombro:1},
+         notes:['Peso ligero, sin impulso. Sube hasta la altura del hombro, no más.','Meñique ligeramente arriba del pulgar.']},
+        {id:'facepull',name:'Face pull con polea o banda',sets:2,target:'15–20',unit:'reps',mg:{espalda:.5,hombro:.5},
+         badges:[['mov','Salud de hombro']],
+         notes:['HOT|Este es el más importante para tu problema de hombros y postura, y el que más se salta la gente.',
+                'Jala hacia la frente separando las manos, terminando con los codos altos y rotación externa.',
+                'Poco peso, mucho control. Pausa 1 s al final del recorrido.']}
+      ]},
+      {label:'D — Serie recta', rest:60, ex:[
+        {id:'curl',name:'Curl bíceps con mancuernas',sets:2,target:'10–12',unit:'reps',mg:{biceps:1},
+         notes:['Sin balanceo. Baja controlado 2 s.']}
+      ]}
+    ]
+  },
+
+  torso2:{
+    title:'Torso 2', long:'Fuerza — Torso 2', mins:'50–55 min',
+    blocks:[
+      {label:'A — Súper-serie (descanso 90–120 s)', rest:110, ex:[
+        {id:'pressplano',name:'Press plano (mancuernas o barra)',sets:3,target:'8–12',unit:'reps',mg:{pecho:1,triceps:.5},
+         notes:['Con mancuernas ganas rango; con barra ganas carga. Alterna cada bloque de 6 semanas.',
+                'Baja controlado, sin rebotar en el pecho.']},
+        {id:'remopolea',name:'Remo en polea baja (agarre neutro)',sets:3,target:'8–12',unit:'reps',mg:{espalda:1,biceps:.5},
+         badges:[['mov','Rango']],
+         notes:['HOT|Deja que la escápula se estire hacia adelante al soltar — ahí está el trabajo de movilidad torácica.',
+                'Torso quieto: no uses la espalda baja para jalar.']}
+      ]},
+      {label:'B — Súper-serie', rest:90, ex:[
+        {id:'fondos',name:'Fondos en paralelas con lastre',sets:3,target:'8–12',unit:'reps',mg:{pecho:1,triceps:1},
+         badges:[['tec','Lastre'],['tendon','Ojo hombro']],
+         notes:['HOT|Sacas 12+ a peso corporal, o sea que ya no es hipertrofia, es resistencia. Empieza con 5–10 kg de lastre para caer en 8–12.',
+                'HOT|NO bajes más allá de que el brazo quede paralelo al piso. Con la movilidad de hombro que quieres corregir, bajar de más es donde se irrita la articulación.',
+                'Torso ligeramente inclinado al frente para cargar más pecho y descargar el hombro.']},
+        {id:'pullover',name:'Pull-over en polea alta',sets:3,target:'10–12',unit:'reps',mg:{espalda:1},
+         badges:[['mov','Dorsal']],
+         notes:['HOT|Trabaja el dorsal en su rango largo — el dorsal corto es el limitante #1 para levantar los brazos por encima de la cabeza.',
+                'Brazos casi rectos, el movimiento sale del hombro, no del codo.']}
+      ]},
+      {label:'C — Súper-serie hombro', rest:60, ex:[
+        {id:'arnold',name:'Press Arnold o press de pie con mancuernas',sets:2,target:'10–12',unit:'reps',mg:{hombro:1,triceps:.5},
+         notes:['Rango completo arriba. Costillas abajo.']},
+        {id:'pullapart',name:'Pull-apart con banda',sets:2,target:'15–20',unit:'reps',mg:{espalda:.5,hombro:.5},
+         badges:[['mov','Postura']],
+         notes:['Brazos rectos, separa hasta tocarte el pecho con la banda.','Pausa 1 s al final. Lento.']}
+      ]},
+      {label:'D — Serie recta', rest:60, ex:[
+        {id:'triceps',name:'Extensión de tríceps en polea',sets:2,target:'10–12',unit:'reps',mg:{triceps:1},
+         notes:['Codos fijos junto al torso.']}
+      ]}
+    ]
+  },
+
+  pierna2:{
+    title:'Pierna 2', long:'Fuerza — Pierna 2', mins:'50–55 min', leg:true,
+    blocks:[
+      {label:'Tendón + impacto — antes de todo', rest:60, ex:[
+        {id:'esp2',name:'Sentadilla española isométrica',sets:4,target:'30–45 s',unit:'seg',mg:{cuadriceps:0},
+         badges:[['tendon','Tendón']],alert:'tendon',
+         notes:['Igual que el lunes. Es tu dosis de tendón, no calentamiento.',
+                'HOT|La tendinopatía se resuelve cargando progresivamente, no estirando. Los masajes de descarga te quitan el síntoma sin cambiar la estructura.']},
+        {id:'salto2',name:'Saltos — ver fase',sets:3,target:'según fase',unit:'seg',mg:{},
+         badges:[['impact','Impacto óseo']],alert:'salto',jump:true,
+         notes:['HOT|Piernas frescas. Antes de todo lo pesado.',
+                'Aterrizaje absorbido y silencioso. Si suena seco, estás aterrizando rígido.',
+                'Descanso completo entre series.']}
+      ]},
+      {label:'A — Súper-serie unilateral', rest:100, ex:[
+        {id:'bulgara',name:'Zancada búlgara con mancuernas',sets:3,target:'8–10 / pierna',unit:'reps',mg:{cuadriceps:1,isquios:.5},
+         badges:[['tendon','Ojo rodilla']],
+         notes:['HOT|Rango que NO duela. Si la rodilla derecha protesta, acorta el rango antes de quitar el ejercicio.',
+                'Pie de atrás sobre banco, torso ligeramente inclinado al frente = más glúteo, menos tendón rotuliano.',
+                'Empieza siempre por la pierna derecha (la de la tendinosis) e iguala repeticiones con la izquierda.']},
+        {id:'rdl1p',name:'Peso muerto rumano a una pierna',sets:3,target:'8–10 / pierna',unit:'reps',mg:{isquios:1},
+         notes:['Con una mancuerna en la mano contraria a la pierna de apoyo.','Cadera cerrada, no la abras al bajar.']}
+      ]},
+      {label:'B — Súper-serie', rest:90, ex:[
+        {id:'extrod',name:'Extensión de rodilla',sets:3,target:'10–15',unit:'reps',mg:{cuadriceps:1},
+         badges:[['tempo','Tempo 3s'],['tendon','HSR']],alert:'tempo',
+         notes:['HOT|TEMPO: 3 segundos controlados en la BAJADA. Sin tempo, este ejercicio no te sirve para el tendón.',
+                'HOT|La extensión de rodilla NO es tu enemiga. Es el ejercicio que carga tu tendón cuadricipital de forma más directa y controlable — por eso está aquí.',
+                'Rango medio al inicio: evita los últimos grados de flexión profunda las primeras semanas.',
+                'Pausa 1 s arriba con el cuádriceps apretado.']},
+        {id:'hipthrust',name:'Hip thrust con barra sobre banco',sets:3,target:'8–12',unit:'reps',mg:{isquios:1},
+         notes:['Sustituye la máquina que no tienen en tu gym. Barra con almohadilla, escápulas en el borde del banco.',
+                'Barbilla al pecho, costillas abajo. Pausa 1 s arriba apretando glúteo.',
+                'No hiperextiendas la lumbar arriba — el rango sale de la cadera.']}
+      ]},
+      {label:'C — Súper-serie', rest:60, ex:[
+        {id:'gemelo2',name:'Elevación de talón sentado',sets:3,target:'12–15',unit:'reps',mg:{gemelo:1},
+         notes:['Sentado trabaja el sóleo (fibras lentas): más repeticiones, más pausa abajo.']},
+        {id:'rueda',name:'Rueda abdominal — de pie con tope',sets:3,target:'8–12',unit:'reps',mg:{core:1},
+         badges:[['tempo','Tempo 3s'],['tec','Por reps']],alert:'rueda',
+         notes:['HOT|Se cuenta por REPETICIONES, no por tiempo. Es un ejercicio dinámico. El tiempo es solo para isométricos (plancha, sentadilla española).',
+                'HOT|Progresas ALEJANDO EL TOPE, no sumando reps. Cuando llegues a 12 cómodas, mueve el tope ~5 cm y regresa a 8.',
+                'Tempo 3 s en la salida + pausa 1 s en el punto más lejano que controles. Ahí está el estímulo.',
+                'La costilla manda: si sientes el estiramiento en la lumbar y no en el abdomen, te pasaste del rango. Retroversión de pelvis, costillas abajo.',
+                'Tu esquema actual (10 de pie con tope + 10 de rodillas sin tope) está bien y es más avanzado que lo prescrito. Si lo prefieres, cuenta como 2 series por bloque.']}
+      ]}
+    ]
+  }
+};
+
+const MOBILITY = [
+  {name:'Extensión torácica sobre foam roller',dur:60,reps:'60 s × 3 alturas',x:3,
+   cue:'Roller cruzado bajo la espalda alta. Manos detrás de la nuca, deja caer la cabeza hacia atrás. Sube el roller 3 posiciones: baja, media y alta de la espalda alta. No pases de las costillas hacia la lumbar.'},
+  {name:'Open book (rotación torácica)',dur:60,reps:'8–10 por lado, lento',x:1,
+   cue:'De lado, rodillas flexionadas a 90° apoyadas. Abre el brazo de arriba siguiéndolo con la mirada hasta tocar el suelo del otro lado. Las rodillas NO se despegan — si se despegan, el movimiento salió de la lumbar y no de la torácica. Exhala al abrir, 3 s de pausa.'},
+  {name:'Colgarse de la barra (dead hang pasivo)',dur:30,reps:'3 × 20–40 s',x:3,
+   cue:'Cuélgate y relaja completamente los hombros — deja que las orejas se acerquen a los hombros. Es pasivo, no aprietes. Descomprime la columna y abre el rango de flexión de hombro.'},
+  {name:'Estiramiento de dorsal',dur:45,reps:'45 s por lado',x:2,
+   cue:'Agarra un poste o marco de puerta con una mano arriba, siéntate hacia atrás y hacia el lado contrario. Debes sentirlo en el costado, del sobaco a la cadera. El dorsal corto es el limitante #1 para levantar bien los brazos.'},
+  {name:'Dislocaciones de hombro con banda o palo',dur:45,reps:'10–15 repeticiones',x:1,
+   cue:'Agarre ancho. Pasa la banda de adelante hacia atrás por encima de la cabeza con los brazos RECTOS. Si tienes que doblar los codos, abre más el agarre. Lento, sin forzar.'},
+  {name:'Postura del niño con rotación',dur:45,reps:'45 s por lado',x:2,
+   cue:'De rodillas, glúteo a los talones, brazos extendidos al frente. Pasa una mano por debajo del otro brazo rotando el torso. Respira profundo en la posición: la exhalación larga es lo que gana rango.'}
+];
+
+const PHASES = {
+  1:{w:'1–4', jump:'Cuerda de saltar — saltos bajos, aterrizaje suave sobre metatarso',
+     jumpDose:'3 × 45 s (descanso 60 s)',
+     int:{rounds:8,work:30,rest:90,name:'8 × (30 s fuerte / 90 s suave)'}},
+  2:{w:'5–8', jump:'Cuerda 3 × 60 s + saltos verticales con contramovimiento 2 × 15',
+     jumpDose:'Cuerda 3 × 60 s + 2 × 15 saltos',
+     int:{rounds:10,work:60,rest:60,name:'10 × (1 min fuerte / 1 min suave)'}},
+  3:{w:'9+', jump:'Saltos verticales + laterales/multidireccionales — ~50–60 contactos',
+     jumpDose:'3 × 15–20 saltos (descanso 60–90 s)',
+     int:{rounds:4,work:240,rest:180,name:'4 × 4 min al 85–90% FC máx / 3 min suave — protocolo noruego'}}
+};
+
+const SCHEDULE = {1:'pierna1',2:'torso1',3:'cardio',4:'torso2',5:'pierna2',6:'caminata',0:'descanso'};
+const DAYNAME = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const DAYSHORT = {pierna1:'Pierna 1',torso1:'Torso 1',cardio:'Bici',torso2:'Torso 2',pierna2:'Pierna 2',caminata:'Caminar',descanso:'Off'};
+
+/* ============================================================ STATE */
+const LS='dany_train_v1';
+let S = load();
+let viewDate = todayKey();
+
+function load(){
+  try{const r=localStorage.getItem(LS); if(r) return JSON.parse(r);}catch(e){}
+  return {settings:{start:todayKey(),phaseOverride:null,kneeClearWeeks:0},log:{},seen:{}};
+}
+function save(){ try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){alert('No pude guardar. ¿Estás en modo privado?');} queuePush(); }
+function saveLocal(){ try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){} }
+function stamp(){ entry(viewDate)._ts=Date.now(); }
+function stampCfg(){ S.settings._ts=Date.now(); }
+function todayKey(){const d=new Date();return ymd(d);}
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function parseD(k){const p=k.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+function entry(k){ if(!S.log[k]) S.log[k]={sets:{},knee:null,notes:'',bw:null,steps:null,mob:false}; return S.log[k]; }
+
+function weekNum(k){
+  const st=parseD(S.settings.start), d=parseD(k);
+  return Math.floor((d-st)/(7*864e5))+1;
+}
+function phaseFor(k){
+  if(S.settings.phaseOverride) return S.settings.phaseOverride;
+  const w=weekNum(k);
+  return w<=4?1:(w<=8?2:3);
+}
+
+/* ============================================================ RENDER */
+function render(){
+  const d=parseD(viewDate), dow=d.getDay(), key=SCHEDULE[dow], ss=SESSIONS[key];
+  const isToday = viewDate===todayKey();
+
+  document.getElementById('ttl').textContent =
+    ss?ss.long:(key==='cardio'?'Intervalos + Movilidad':(key==='caminata'?'Caminata larga':'Descanso'));
+  document.getElementById('sub').textContent =
+    (isToday?'Hoy · ':'') + DAYNAME[dow]+' '+d.getDate()+'/'+(d.getMonth()+1) +
+    ' · Semana '+weekNum(viewDate)+' · Fase '+phaseFor(viewDate);
+
+  // day chips
+  const mon=new Date(d); mon.setDate(d.getDate()-((d.getDay()+6)%7));
+  let dh='';
+  for(let i=0;i<7;i++){
+    const dd=new Date(mon); dd.setDate(mon.getDate()+i);
+    const k=ymd(dd), sk=SCHEDULE[dd.getDay()];
+    dh+=`<div class="dchip ${k===viewDate?'on':''} ${k===todayKey()?'today':''}" onclick="go('${k}')">
+      <div class="dn">${DAYNAME[dd.getDay()]}</div><div class="dt">${DAYSHORT[sk]}</div></div>`;
+  }
+  document.getElementById('days').innerHTML=dh;
+
+  const m=document.getElementById('main');
+  if(ss) m.innerHTML=renderStrength(key,ss);
+  else if(key==='cardio') m.innerHTML=renderCardio();
+  else if(key==='caminata') m.innerHTML=renderWalk();
+  else m.innerHTML=renderRest();
+
+  // auto-open first unseen alert of the session
+  if(ss && isToday) maybeAlert(key,ss);
+}
+
+function go(k){ viewDate=k; render(); window.scrollTo(0,0); }
+
+function renderStrength(key,ss){
+  const e=entry(viewDate), ph=phaseFor(viewDate);
+  let total=0,doneN=0;
+  ss.blocks.forEach(b=>b.ex.forEach(x=>{total+=x.sets; const a=e.sets[x.id]||[]; doneN+=a.filter(s=>s&&s.d).length;}));
+  const pct=total?Math.round(doneN/total*100):0;
+
+  let h=`<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <div><b style="font-size:15px">${ss.long}</b><div class="tiny">${ss.mins} · calentamiento 6–8 min incluido</div></div>
+      <div style="font-size:20px;font-weight:800;color:${pct===100?'var(--ok)':'var(--acc)'}">${pct}%</div>
+    </div>
+    <div class="pbar"><i style="width:${pct}%"></i></div>
+    <div class="tiny" style="margin-top:7px">${doneN} de ${total} series · RIR 1–3 en casi todo, RIR 0–1 en la última de cada ejercicio</div>
+  </div>`;
+
+  h+=`<div class="banner b-acc"><b>Calentamiento</b>3 min bici o caminadora suave · 2 min de movilidad específica (torácica en torso, cadera y tobillo en pierna) · 1–2 series de aproximación ligeras del primer ejercicio.</div>`;
+
+  if(ss.leg){
+    const kn=e.knee;
+    h+=`<div class="banner ${kn===null?'b-warn':(kn<=3?'b-ok':'b-bad')}" onclick="openKnee()" style="cursor:pointer">
+      <b>Chequeo de rodilla</b>${kn===null?'Registra cómo está la rodilla derecha ANTES de entrenar. Toca aquí.':'Hoy: '+kn+'/10. '+kneeAdvice(kn)}</div>`;
+    h+=`<div class="banner b-pur"><b>Fase de impacto ${ph} · semanas ${PHASES[ph].w}</b>${PHASES[ph].jump}<br><b style="display:inline;text-transform:none;letter-spacing:0;font-size:13.5px;color:var(--tx)">Dosis: ${PHASES[ph].jumpDose}</b></div>`;
+  }
+
+  ss.blocks.forEach((b,bi)=>{
+    h+=`<div class="blk-lbl">${b.label}</div>`;
+    b.ex.forEach(x=>h+=renderEx(x,e,b.rest,ph));
+  });
+
+  h+=`<div class="sec-t">Cierre</div>
+  <div class="card"><div class="muted">Estiramiento ligero 3–5 min de lo que trabajaste. No sustituye tu rutina diaria de movilidad de 9 min.</div>
+  <button class="btn ghost sm" onclick="openMob()">Abrir rutina de movilidad</button></div>`;
+
+  h+=`<div class="sec-t">Notas de hoy</div>
+  <div class="card"><div class="field"><textarea rows="3" placeholder="Cómo te sentiste, molestias, ajustes…" oninput="setNote(this.value)">${esc(e.notes||'')}</textarea></div>
+  <div class="row2">
+    <div class="field"><label>Peso corporal (kg)</label><input type="number" step="0.1" inputmode="decimal" value="${esc(e.bw??'')}" oninput="setF('bw',this.value)"></div>
+    <div class="field"><label>Pasos del día</label><input type="number" inputmode="numeric" value="${esc(e.steps??'')}" oninput="setF('steps',this.value)"></div>
+  </div></div>`;
+  return h;
+}
+
+function kneeAdvice(k){
+  if(k<=3) return 'Hasta 3/10 durante el ejercicio y que se calme en 24 h = sigue normal.';
+  if(k<=5) return 'Arriba de 3/10: baja la carga ~20% hoy, NO suspendas. El tendón necesita carga, solo menos.';
+  return 'Alto. Hoy solo isométricos + prensa muy ligera con tempo. Sin saltos ni búlgara. Si sigue así 2 semanas, agenda con tu médico de rehabilitación.';
+}
+
+function renderEx(x,e,rest,ph){
+  const arr=e.sets[x.id]||[];
+  const allDone = arr.length>=x.sets && arr.slice(0,x.sets).every(s=>s&&s.d);
+  const prev=prevFor(x.id);
+  let target = x.target;
+  if(x.jump) target = PHASES[ph].jumpDose;
+
+  let bd='';
+  (x.badges||[]).forEach(b=>bd+=`<span class="bdg ${b[0]}">${b[1]}</span>`);
+
+  let notes='';
+  (x.notes||[]).forEach(n=>{
+    const hot=n.startsWith('HOT|');
+    notes+=`<p class="note ${hot?'hot':''}">${esc(hot?n.slice(4):n)}</p>`;
+  });
+
+  let rows=`<div class="shead"><div></div><div>${x.unit==='seg'?'Seg / nivel':'Peso (kg)'}</div><div>${x.unit==='seg'?'—':'Reps'}</div><div>OK</div></div>`;
+  for(let i=0;i<x.sets;i++){
+    const s=arr[i]||{};
+    rows+=`<div class="srow">
+      <div class="sn">${i+1}</div>
+      <input type="${x.unit==='seg'?'text':'number'}" step="0.5" inputmode="${x.unit==='seg'?'text':'decimal'}" placeholder="${prev&&prev[i]?esc(String(prev[i].w??'')):'—'}" value="${esc(String(s.w??''))}" oninput="setSet('${x.id}',${i},'w',this.value)">
+      <input type="number" inputmode="numeric" placeholder="${prev&&prev[i]?esc(String(prev[i].r??'')):'—'}" value="${esc(String(s.r??''))}" oninput="setSet('${x.id}',${i},'r',this.value)" ${x.unit==='seg'?'disabled style="opacity:.3"':''}>
+      <div class="sdone ${s.d?'on':''}" onclick="toggleSet('${x.id}',${i},${rest})">✓</div>
+    </div>`;
+  }
+
+  return `<div class="ex ${allDone?'done':''}" id="ex-${x.id}">
+    <div class="ex-h" onclick="toggleOpen('${x.id}')">
+      <div class="ex-n">
+        <div class="nm">${esc(x.name)}</div>
+        <div class="pres">${x.sets} × ${esc(target)}</div>
+        ${prev?`<div class="prev">Última vez: ${prevTxt(prev)}</div>`:''}
+        ${bd?`<div class="badges">${bd}</div>`:''}
+      </div>
+      <div class="chk">✓</div>
+    </div>
+    <div class="ex-b">
+      ${notes}
+      ${x.jump?`<p class="note hot">Fase ${ph}: ${esc(PHASES[ph].jump)}</p>`:''}
+      <div class="sets">${rows}</div>
+      <button class="btn ghost sm" onclick="startRest(${rest})">Descanso ${fmt(rest)}</button>
+    </div>
+  </div>`;
+}
+
+function prevFor(id){
+  const ks=Object.keys(S.log).filter(k=>k<viewDate && S.log[k].sets && S.log[k].sets[id] && S.log[k].sets[id].some(s=>s&&(s.w||s.r))).sort();
+  if(!ks.length) return null;
+  return S.log[ks[ks.length-1]].sets[id];
+}
+function prevTxt(a){
+  return esc(a.filter(s=>s&&(s.w||s.r)).map(s=>(s.w||'—')+(s.r?'×'+s.r:'')).join(' · '));
+}
+
+function renderCardio(){
+  const ph=phaseFor(viewDate), p=PHASES[ph].int, e=entry(viewDate);
+  return `<div class="card">
+    <b style="font-size:15px">Intervalos en bicicleta</b>
+    <div class="tiny">40–45 min con calentamiento y movilidad · Fase ${ph}, semanas ${PHASES[ph].w}</div>
+  </div>
+  <div class="banner b-warn"><b>Por qué bici y no "Tabata" de burpees</b>
+  El Tabata original son 20 s al <b style="display:inline;text-transform:none;letter-spacing:0;font-size:13.5px">170% del VO₂max en cicloergómetro</b> (Tabata 1996). Con burpees o sentadillas con salto la técnica colapsa antes de llegar a esa intensidad, y con tu tendinosis eso es exactamente cómo te lesionas. En bici alcanzas la intensidad real, proteges la rodilla, y evitas el efecto de interferencia con la hipertrofia (que aparece corriendo, no pedaleando — Schumann 2022).</div>
+  <div class="card">
+    <div class="kv"><span>Protocolo de hoy</span><span>${p.name.split('—')[0]}</span></div>
+    <div class="kv"><span>Rondas</span><span>${p.rounds}</span></div>
+    <div class="kv"><span>Fuerte</span><span>${fmt(p.work)}</span></div>
+    <div class="kv"><span>Suave</span><span>${fmt(p.rest)}</span></div>
+    <div class="kv"><span>Tiempo total</span><span>${fmt(p.rounds*(p.work+p.rest))}</span></div>
+    <div class="tiny" style="margin-top:9px"><b>"Fuerte" = no puedes hablar.</b> Si logras decir una frase completa, no vas fuerte. Calienta 5 min suave antes de empezar.</div>
+    <button class="btn" onclick="openInterval()">Iniciar intervalos</button>
+  </div>
+  <div class="banner b-acc"><b>Movilidad — versión larga</b>Después de los intervalos: la rutina de 9 min con el doble de tiempo por posición, más 5 min de foam roller en dorsal, pectoral y glúteo. 15–18 min totales.</div>
+  <button class="btn ghost" onclick="openMob()">Abrir rutina de movilidad</button>
+  <div class="sec-t">Registro</div>
+  <div class="card">
+    <div class="row2">
+      <div class="field"><label>Peso corporal (kg)</label><input type="number" step="0.1" inputmode="decimal" value="${esc(e.bw??'')}" oninput="setF('bw',this.value)"></div>
+      <div class="field"><label>Pasos</label><input type="number" inputmode="numeric" value="${esc(e.steps??'')}" oninput="setF('steps',this.value)"></div>
+    </div>
+    <div class="field"><textarea rows="2" placeholder="Cómo se sintieron los intervalos…" oninput="setNote(this.value)">${esc(e.notes||'')}</textarea></div>
+  </div>`;
+}
+
+function renderWalk(){
+  const e=entry(viewDate);
+  return `<div class="card"><b style="font-size:15px">Caminata larga — 45–60 min</b>
+  <div class="tiny">Opcional. No es una sesión de gym: es tu vida social con piernas.</div></div>
+  <div class="banner b-ok"><b>Por qué importa más de lo que parece</b>Estás en 3,000–6,000 pasos. El riesgo de muerte prematura en menores de 60 se estabiliza cerca de los 8,000–10,000 pasos/día (Paluch 2022, Lancet Public Health). Es tu palanca más barata y la que menos estás usando. Meta: 8,000, empezando por 7,000 tres semanas.</div>
+  <div class="card">
+    <p class="note">Llévate a tu novia o a un amigo. Si depende de tu fuerza de voluntad en solitario, no va a durar.</p>
+    <p class="note hot">Caminatas de 10–15 min después de comer mejoran el control glucémico frente a estar sentado (Buffey 2022, Sports Medicine). Encaja perfecto con la comida en casa de tus papás.</p>
+    <p class="note">Entre semana: haz tus llamadas de trabajo caminando. No hay razón para hacerlas sentado.</p>
+    <p class="note">Caminadora en inclinación 10–12% a 5 km/h: gasto alto, cero impacto en la rodilla. La mejor opción los días de lluvia.</p>
+    <div class="row2" style="margin-top:12px">
+      <div class="field"><label>Peso corporal (kg)</label><input type="number" step="0.1" inputmode="decimal" value="${esc(e.bw??'')}" oninput="setF('bw',this.value)"></div>
+      <div class="field"><label>Pasos</label><input type="number" inputmode="numeric" value="${esc(e.steps??'')}" oninput="setF('steps',this.value)"></div>
+    </div>
+  </div>
+  <button class="btn ghost" onclick="openMob()">Rutina de movilidad (9 min)</button>`;
+}
+
+function renderRest(){
+  const e=entry(viewDate);
+  return `<div class="card"><b style="font-size:15px">Descanso</b>
+  <div class="tiny">Domingo. No entrenes. En déficit calórico la recuperación es la mitad del programa.</div></div>
+  <div class="banner b-acc"><b>Lo único de hoy</b>Los 9 minutos de movilidad. La frecuencia importa más que la duración de la sesión — 9 min diarios superan a una hora semanal.</div>
+  <button class="btn" onclick="openMob()">Rutina de movilidad (9 min)</button>
+  <div class="card" style="margin-top:14px">
+    <div class="row2">
+      <div class="field"><label>Peso corporal (kg)</label><input type="number" step="0.1" inputmode="decimal" value="${esc(e.bw??'')}" oninput="setF('bw',this.value)"></div>
+      <div class="field"><label>Pasos</label><input type="number" inputmode="numeric" value="${esc(e.steps??'')}" oninput="setF('steps',this.value)"></div>
+    </div>
+  </div>`;
+}
+
+/* ============================================================ ACTIONS */
+function toggleOpen(id){ document.getElementById('ex-'+id).classList.toggle('open'); }
+function setSet(exid,i,f,v){
+  const e=entry(viewDate); if(!e.sets[exid]) e.sets[exid]=[];
+  if(!e.sets[exid][i]) e.sets[exid][i]={};
+  e.sets[exid][i][f]= v===''?null:(f==='w'&&isNaN(+v)?v:(+v||v)); stamp(); save();
+}
+function toggleSet(exid,i,rest){
+  const e=entry(viewDate); if(!e.sets[exid]) e.sets[exid]=[];
+  if(!e.sets[exid][i]) e.sets[exid][i]={};
+  const now=!e.sets[exid][i].d;
+  e.sets[exid][i].d=now; stamp(); save();
+  const wasOpen=document.getElementById('ex-'+exid).classList.contains('open');
+  render();
+  if(wasOpen){const el=document.getElementById('ex-'+exid); if(el)el.classList.add('open');}
+  if(now) startRest(rest);
+}
+function setNote(v){ entry(viewDate).notes=v; stamp(); save(); }
+function setF(f,v){ entry(viewDate)[f]= v===''?null:+v; stamp(); save(); }
+
+/* rest timer */
+let rT=null,rLeft=0;
+function startRest(sec){
+  rLeft=sec; document.getElementById('rest').classList.add('on'); document.body.classList.add('resting');
+  document.getElementById('restL').textContent='Descanso entre series';
+  clearInterval(rT); tickRest();
+  rT=setInterval(tickRest,1000);
+}
+function tickRest(){
+  document.getElementById('restT').textContent=fmt(rLeft);
+  if(rLeft<=0){ beep(); stopRest(); return; }
+  rLeft--;
+}
+function addRest(s){ rLeft+=s; tickRest(); }
+function stopRest(){ clearInterval(rT); document.getElementById('rest').classList.remove('on'); document.body.classList.remove('resting'); }
+function fmt(s){ s=Math.max(0,Math.round(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+
+let AC=null;
+function beep(n=2){
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    for(let i=0;i<n;i++){
+      const o=AC.createOscillator(),g=AC.createGain();
+      o.connect(g);g.connect(AC.destination);
+      o.frequency.value=880; g.gain.value=.18;
+      const t=AC.currentTime+i*.28;
+      o.start(t); g.gain.setValueAtTime(.18,t); g.gain.exponentialRampToValueAtTime(.001,t+.2); o.stop(t+.22);
+    }
+  }catch(e){}
+  if(navigator.vibrate) navigator.vibrate([180,90,180]);
+}
+
+/* ============================================================ MODALS */
+function openSheet(html){ document.getElementById('sheet').innerHTML='<div class="grab"></div>'+html; document.getElementById('modal').classList.add('on'); }
+function closeModal(){ document.getElementById('modal').classList.remove('on'); stopInt(); stopMob(); }
+
+const ALERTS={
+  tempo:{t:'Tempo — esto no es opcional',h:`<p class="note hot">Este ejercicio lleva <b>3 segundos controlados en la fase excéntrica</b> (la bajada) y 1 s de pausa.</p>
+  <p class="note">Sin el tempo, la prensa y la extensión de rodilla son ejercicios de pierna cualquiera. Con el tempo, son <b>carga pesada y lenta (HSR)</b> — el método con más evidencia para tendinopatía a largo plazo (Yang 2024, Heliyon).</p>
+  <p class="note">Cuenta en voz baja: "mil uno, mil dos, mil tres". Si te da pena contar en el gym, cuenta mentalmente pero cuenta.</p>
+  <p class="note">Vas a tener que <b>bajar el peso</b> respecto a lo que mueves sin tempo. Es correcto. El peso importa menos que el tiempo bajo tensión aquí.</p>`},
+  tendon:{t:'Trabajo de tendón — antes de todo',h:`<p class="note hot">Los isométricos van <b>antes</b> de la sesión, no como calentamiento genérico. 4 series de 30–45 s a intensidad moderada-alta.</p>
+  <p class="note">Efecto analgésico inmediato y construcción de tolerancia del tendón. Es la parte de tratamiento de tu tendinosis, no un extra.</p>
+  <p class="note hot">Corrección importante: <b>las tendinopatías no se resuelven estirando</b>. Estirar en flexión profunda de rodilla comprime el tendón y en varios casos empeora los síntomas. Se resuelven cargando de forma progresiva y controlada.</p>
+  <p class="note">Regla del dolor: hasta 3/10 durante el ejercicio y que se calme en 24 h = sigue. Más de eso o amanecer peor = baja carga, no suspendas.</p>`},
+  salto:{t:'Saltos — reglas que no se rompen',h:`<p class="note hot">Van con las <b>piernas frescas</b>, después del calentamiento y los isométricos, antes de todo lo pesado. Saltar cansado es como te lesionas.</p>
+  <p class="note">Aterrizaje suave sobre el metatarso, rodilla que absorbe. Si suena seco, estás aterrizando rígido.</p>
+  <p class="note hot"><b>Descanso completo entre series.</b> El hueso se desensibiliza a los pocos ciclos de carga y necesita pausa para recuperar mecanosensibilidad — insertar descansos puede duplicar la respuesta anabólica. 60 saltos en 3 series valen más que 60 seguidos.</p>
+  <p class="note">Solo avanzas de fase si llevas <b>2 semanas sin molestia</b> en la rodilla. Si duele, regresas una fase. Esto es una inversión a 40 años, no hay prisa.</p>
+  <p class="note">Referencia: +1.50% de DMO en cuello femoral con entrenamiento de saltos (Kato 2024, J Sports Sci). Tienes 30 años — lo que construyas ahora es lo que gastas a los 70.</p>`},
+  rueda:{t:'Rueda abdominal — por reps, no por tiempo',h:`<p class="note hot">Es un ejercicio <b>dinámico</b>: se cuenta en repeticiones. El tiempo en segundos es solo para <b>isométricos</b> (plancha, sentadilla española, hollow hold), donde no hay movimiento que contar.</p>
+  <p class="note hot">Progresas <b>alejando el tope</b>, no sumando repeticiones. Cuando llegues a 12 cómodas, mueve el tope ~5 cm y regresa a 8. Ese es tu "subir el peso".</p>
+  <p class="note">Tempo 3 s en la salida + pausa de 1 s en el punto más lejano que puedas controlar.</p>
+  <p class="note hot">La costilla manda: si sientes el estiramiento en la lumbar y no en el abdomen, te pasaste del rango. Retroversión de pelvis, costillas abajo toda la serie.</p>
+  <p class="note">Tu esquema actual (10 de pie con tope + 10 de rodillas sin tope) está bien y es más avanzado que lo prescrito. Mantenlo si lo prefieres.</p>`}
+};
+
+function maybeAlert(sessionKey,ss){
+  const seenKey = viewDate+'|'+sessionKey;
+  if(S.seen[seenKey]) return;
+  for(const b of ss.blocks) for(const x of b.ex){
+    if(x.alert && ALERTS[x.alert]){
+      S.seen[seenKey]=1; save();
+      const a=ALERTS[x.alert];
+      openSheet(`<h3>${a.t}</h3><div class="tiny" style="margin-bottom:12px">Aviso de la sesión de hoy</div>${a.h}<button class="btn" onclick="closeModal()">Entendido</button>`);
+      return;
+    }
+  }
+  S.seen[seenKey]=1; save();
+}
+function showAlert(k){ const a=ALERTS[k]; openSheet(`<h3>${a.t}</h3>${a.h}<button class="btn" onclick="closeModal()">Cerrar</button>`); }
+
+function openKnee(){
+  const e=entry(viewDate), v=e.knee??0;
+  openSheet(`<h3>Rodilla derecha</h3>
+  <div class="tiny" style="margin-bottom:10px">Antes de entrenar. Sé honesto — este dato decide la carga de hoy.</div>
+  <div style="text-align:center;font-size:46px;font-weight:800" id="kv">${esc(v)}</div>
+  <input type="range" min="0" max="10" value="${esc(v)}" oninput="document.getElementById('kv').textContent=this.value;document.getElementById('kadv').textContent=window.kneeAdvice(+this.value)" id="ks">
+  <div class="tiny" style="display:flex;justify-content:space-between"><span>0 · nada</span><span>10 · fuerte</span></div>
+  <div class="banner b-warn" style="margin-top:14px"><b>Qué hacer</b><span id="kadv">${kneeAdvice(v)}</span></div>
+  <button class="btn" onclick="saveKnee()">Guardar</button>`);
+}
+window.kneeAdvice=kneeAdvice;
+function saveKnee(){ entry(viewDate).knee=+document.getElementById('ks').value; stamp(); save(); closeModal(); render(); }
+
+/* interval timer */
+let iT=null,iState=null;
+function openInterval(){
+  const p=PHASES[phaseFor(viewDate)].int;
+  iState={r:1,rounds:p.rounds,work:p.work,rest:p.rest,phase:'prep',left:10};
+  drawInt(); document.getElementById('modal').classList.add('on');
+  clearInterval(iT); iT=setInterval(intTick,1000);
+}
+function drawInt(){
+  const s=iState; if(!s)return;
+  const cls=s.phase==='work'?'work':(s.phase==='rest'?'rest':'');
+  const lbl=s.phase==='prep'?'Prepárate':(s.phase==='work'?'FUERTE — no puedes hablar':(s.phase==='done'?'Terminado':'Suave — recupera'));
+  document.getElementById('sheet').innerHTML=`<div class="grab"></div>
+  <h3 style="text-align:center;margin-bottom:0">Ronda ${Math.min(s.r,s.rounds)} de ${s.rounds}</h3>
+  <div class="bigT ${cls}"><div class="n">${fmt(s.left)}</div><div class="st">${lbl}</div></div>
+  <div class="pbar"><i style="width:${Math.round((s.r-1)/s.rounds*100)}%"></i></div>
+  <button class="btn ghost" onclick="closeModal()">Terminar</button>`;
+}
+function intTick(){
+  const s=iState; if(!s)return;
+  s.left--;
+  if(s.left<=0){
+    if(s.phase==='prep'){ s.phase='work'; s.left=s.work; beep(3); }
+    else if(s.phase==='work'){ s.phase='rest'; s.left=s.rest; beep(1); }
+    else if(s.phase==='rest'){
+      s.r++;
+      if(s.r>s.rounds){ s.phase='done'; s.left=0; beep(4); clearInterval(iT); }
+      else { s.phase='work'; s.left=s.work; beep(3); }
+    }
+  }
+  drawInt();
+}
+function stopInt(){ clearInterval(iT); iState=null; }
+
+/* mobility */
+let mT=null,mIdx=0,mLeft=0,mRep=1;
+function openMob(){
+  const e=entry(viewDate);
+  let h=`<h3>Movilidad — 9 minutos</h3>
+  <div class="tiny" style="margin-bottom:12px">Diario, en casa. Espalda torácica y hombros.</div>
+  <div class="banner b-acc"><b>Lo que debes saber</b>Entrenar fuerza en <b>rango completo</b> da ganancias de movilidad equivalentes a estirar (Alizadeh 2023). O sea: la mitad de tu problema se arregla dentro del gym. Esto de aquí cubre lo que la fuerza no alcanza — extensión y rotación torácica, y flexión de hombro.<br><br><b style="display:inline;text-transform:none;letter-spacing:0;font-size:13.5px;color:var(--tx)">La frecuencia importa más que la duración: 9 min diarios superan a 1 hora semanal.</b></div>`;
+  MOBILITY.forEach((m,i)=>{
+    h+=`<div class="ex open" style="margin:9px 0"><div class="ex-h"><div class="ex-n">
+      <div class="nm">${i+1}. ${esc(m.name)}</div><div class="pres">${esc(m.reps)}</div></div></div>
+      <div class="ex-b"><p class="note">${esc(m.cue)}</p>
+      <button class="btn ghost sm" onclick="mobTimer(${i},this)">Cronómetro ${m.dur}s</button></div></div>`;
+  });
+  h+=`<div class="card"><label style="display:flex;align-items:center;gap:10px;font-size:14px">
+    <input type="checkbox" ${e.mob?'checked':''} onchange="entryMob(this.checked)" style="width:20px;height:20px;accent-color:var(--ok)">
+    Movilidad hecha hoy</label></div>
+  <button class="btn" onclick="closeModal()">Cerrar</button>`;
+  openSheet(h);
+}
+function entryMob(v){ entry(viewDate).mob=v; stamp(); save(); }
+function mobTimer(i,el){
+  const m=MOBILITY[i]; mLeft=m.dur;
+  clearInterval(mT);
+  mT=setInterval(()=>{
+    mLeft--;
+    el.textContent = mLeft>0? fmt(mLeft) : 'Listo ✓';
+    if(mLeft<=0){ clearInterval(mT); beep(2); }
+  },1000);
+  el.textContent=fmt(mLeft);
+}
+function stopMob(){ clearInterval(mT); }
+
+/* menu / stats */
+function openMenu(){
+  openSheet(`<h3>Menú</h3>
+  <button class="btn ghost" onclick="openSync()">Sincronizar con Google Drive</button>
+  <button class="btn ghost" onclick="openStats()">Resumen semanal y volumen</button>
+  <button class="btn ghost" onclick="openHist()">Historial y peso</button>
+  <button class="btn ghost" onclick="openRef()">Referencia rápida del programa</button>
+  <button class="btn ghost" onclick="openCfg()">Ajustes (fecha de inicio, fase)</button>
+  <button class="btn ghost" onclick="exportData()">Exportar mis datos</button>
+  <button class="btn" onclick="closeModal()">Cerrar</button>`);
+}
+
+function openStats(){
+  // volumen de la semana visible
+  const d=parseD(viewDate), mon=new Date(d); mon.setDate(d.getDate()-((d.getDay()+6)%7));
+  const vol={}; Object.keys(MG).forEach(k=>vol[k]=0);
+  let bwArr=[], stepsArr=[], mobDays=0, sessDone=0;
+  for(let i=0;i<7;i++){
+    const dd=new Date(mon); dd.setDate(mon.getDate()+i); const k=ymd(dd);
+    const e=S.log[k]; if(!e) continue;
+    if(e.bw) bwArr.push(e.bw);
+    if(e.steps) stepsArr.push(e.steps);
+    if(e.mob) mobDays++;
+    const sk=SCHEDULE[dd.getDay()], ss=SESSIONS[sk]; if(!ss) continue;
+    let any=false;
+    ss.blocks.forEach(b=>b.ex.forEach(x=>{
+      const a=(e.sets||{})[x.id]||[]; const n=a.filter(s=>s&&s.d).length; if(n)any=true;
+      Object.keys(x.mg||{}).forEach(g=>{ vol[g]=(vol[g]||0)+n*x.mg[g]; });
+    }));
+    if(any) sessDone++;
+  }
+  let rows='';
+  Object.keys(MG).forEach(g=>{
+    const v=Math.round(vol[g]*10)/10, t=MG_TARGET[g], pct=Math.min(100,Math.round(v/t*100));
+    const col = v>=t?'var(--ok)':(v>=t*.7?'var(--warn)':'var(--bad)');
+    rows+=`<tr><td>${MG[g]}<div class="bar"><i style="width:${pct}%;background:${col}"></i></div></td><td class="n">${v} / ${t}</td></tr>`;
+  });
+  const avgBw = bwArr.length? (bwArr.reduce((a,b)=>a+b,0)/bwArr.length).toFixed(1):'—';
+  const avgSt = stepsArr.length? Math.round(stepsArr.reduce((a,b)=>a+b,0)/stepsArr.length):'—';
+  openSheet(`<h3>Semana ${weekNum(viewDate)}</h3>
+  <div class="tiny" style="margin-bottom:12px">Del ${mon.getDate()}/${mon.getMonth()+1} · Fase ${phaseFor(viewDate)}</div>
+  <div class="card">
+    <div class="kv"><span>Sesiones de fuerza</span><span>${sessDone} / 4</span></div>
+    <div class="kv"><span>Movilidad</span><span>${mobDays} / 7 días</span></div>
+    <div class="kv"><span>Peso promedio</span><span>${avgBw} kg</span></div>
+    <div class="kv"><span>Pasos promedio</span><span>${avgSt}${avgSt!=='—'&&avgSt<7000?' ⚠':''}</span></div>
+  </div>
+  <div class="sec-t">Series por grupo muscular</div>
+  <div class="card"><table><tr><th>Grupo</th><th style="text-align:right">Series / meta</th></tr>${rows}</table>
+  <div class="tiny" style="margin-top:9px">Las series indirectas cuentan como 0.5. Meta = rango de 10–14 series semanales donde el meta-análisis de Pelland (2025) sigue mostrando ganancia. Si vas corto dos semanas seguidas, no estás progresando — estás manteniendo.</div></div>
+  <button class="btn" onclick="openMenu()">Volver</button>`);
+}
+
+function openHist(){
+  const ks=Object.keys(S.log).sort().reverse().slice(0,45);
+  let rows='';
+  ks.forEach(k=>{
+    const e=S.log[k], dd=parseD(k), sk=SCHEDULE[dd.getDay()];
+    const n=Object.values(e.sets||{}).reduce((a,arr)=>a+arr.filter(s=>s&&s.d).length,0);
+    if(!n && !e.bw && !e.steps && !e.mob) return;
+    rows+=`<tr><td>${DAYNAME[dd.getDay()]} ${dd.getDate()}/${dd.getMonth()+1}<div class="tiny">${DAYSHORT[sk]}</div></td>
+      <td class="n">${esc(n||'—')}<div class="tiny" style="font-weight:400">series</div></td>
+      <td class="n">${esc(e.bw??'—')}<div class="tiny" style="font-weight:400">kg</div></td>
+      <td class="n">${esc(e.steps??'—')}<div class="tiny" style="font-weight:400">pasos</div></td></tr>`;
+  });
+  openSheet(`<h3>Historial</h3>
+  <div class="card"><table><tr><th>Día</th><th style="text-align:right">Vol</th><th style="text-align:right">Peso</th><th style="text-align:right">Pasos</th></tr>${rows||'<tr><td colspan="4" class="tiny">Sin registros todavía.</td></tr>'}</table></div>
+  <div class="banner b-acc"><b>Cómo leerlo</b>Pésate 3–4 veces por semana en ayunas y mira el <b>promedio semanal</b>, no el dato diario. Vas bien si bajas 0.35–0.45 kg por semana y tus cargas suben o se mantienen. Si el peso baja pero las cargas también, estás perdiendo músculo: sube calorías o baja volumen.</div>
+  <button class="btn" onclick="openMenu()">Volver</button>`);
+}
+
+function openRef(){
+  openSheet(`<h3>Referencia rápida</h3>
+  <div class="sec-t">Semana</div>
+  <div class="card">
+    <div class="kv"><span>Lunes</span><span>Pierna 1 + impacto</span></div>
+    <div class="kv"><span>Martes</span><span>Torso 1</span></div>
+    <div class="kv"><span>Miércoles</span><span>Intervalos bici + movilidad larga</span></div>
+    <div class="kv"><span>Jueves</span><span>Torso 2</span></div>
+    <div class="kv"><span>Viernes</span><span>Pierna 2 + impacto</span></div>
+    <div class="kv"><span>Sábado</span><span>Caminata larga (opcional)</span></div>
+    <div class="kv"><span>Domingo</span><span>Descanso</span></div>
+  </div>
+  <div class="tiny">Pierna en lunes y viernes deja el miércoles de intervalos a 48 h de distancia por ambos lados: el cardio nunca llega con piernas cargadas y la pierna nunca llega con piernas fatigadas del cardio.</div>
+  <div class="sec-t">Reglas</div>
+  <div class="card">
+    <p class="note">RIR 1–3 en la mayoría de las series. RIR 0–1 en la última de cada ejercicio.</p>
+    <p class="note">Cuando llegues al tope del rango de reps en todas las series, sube el peso 2.5–5%.</p>
+    <p class="note hot">Descarga cada 6–8 semanas: misma carga, mitad de series, una semana. En déficit no es opcional.</p>
+    <p class="note hot">Rodilla: hasta 3/10 durante el ejercicio y que se calme en 24 h = sigue. Más = baja carga, no suspendas.</p>
+    <p class="note">Fases de saltos e intervalos avanzan solas cada 4 semanas, pero solo subes de fase de saltos si llevas 2 semanas sin molestia.</p>
+  </div>
+  <div class="sec-t">Avisos</div>
+  <div class="card">
+    <button class="btn ghost sm" onclick="showAlert('tempo')">Tempo 3s — por qué</button>
+    <button class="btn ghost sm" onclick="showAlert('tendon')">Trabajo de tendón</button>
+    <button class="btn ghost sm" onclick="showAlert('salto')">Reglas de los saltos</button>
+    <button class="btn ghost sm" onclick="showAlert('rueda')">Rueda abdominal</button>
+  </div>
+  <div class="banner b-warn"><b>El punto ciego</b>La pérdida de grasa se decide en la cocina; el entrenamiento decide si lo que pierdes es grasa o músculo. Cinco días de gym sin volver a pesar comida y registrar en Fitia te van a dar un tipo más fuerte, más cansado y con el mismo porcentaje de grasa.</div>
+  <button class="btn" onclick="openMenu()">Volver</button>`);
+}
+
+function openCfg(){
+  openSheet(`<h3>Ajustes</h3>
+  <div class="field"><label>Fecha de inicio del programa</label>
+    <input type="date" value="${esc(S.settings.start)}" onchange="S.settings.start=this.value;stampCfg();save();render()"></div>
+  <div class="tiny">Define en qué semana y fase estás. Semana actual: <b>${weekNum(viewDate)}</b> · Fase <b>${phaseFor(viewDate)}</b></div>
+  <div class="field"><label>Forzar fase (si la rodilla te obligó a retroceder)</label>
+    <select onchange="S.settings.phaseOverride=this.value?+this.value:null;stampCfg();save();render()">
+      <option value="">Automática por semana</option>
+      <option value="1" ${S.settings.phaseOverride===1?'selected':''}>Fase 1 — cuerda, 8×(30/90)</option>
+      <option value="2" ${S.settings.phaseOverride===2?'selected':''}>Fase 2 — cuerda+saltos, 10×(1/1)</option>
+      <option value="3" ${S.settings.phaseOverride===3?'selected':''}>Fase 3 — multidireccional, 4×4 min</option>
+    </select></div>
+  <div class="banner b-warn"><b>Regla de la fase de saltos</b>Solo subes de fase si llevas 2 semanas completas sin molestia en la rodilla. Si duele, fuerza la fase anterior aquí.</div>
+  <button class="btn ghost" onclick="if(confirm('¿Borrar TODO el historial? No se puede deshacer.')){localStorage.removeItem('dany_train_v1');location.reload();}">Borrar todos los datos</button>
+  <button class="btn" onclick="openMenu()">Volver</button>`);
+}
+
+function exportData(){
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='entrenamiento-dany-'+todayKey()+'.json';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+
+function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+
+/* ============================================================ SINCRONIZACIÓN CON GOOGLE DRIVE
+   Puente: un Google Apps Script en la cuenta de Dany que lee/escribe un JSON
+   dentro de una carpeta de su propio Drive. Sin servidores de terceros.
+   POST va como text/plain a propósito: evita el preflight CORS que Apps Script no maneja.
+   ============================================================ */
+
+function scfg(){
+  if(!S.settings.sync) S.settings.sync={url:'',token:'',lastPush:null,lastPull:null,state:'off',msg:''};
+  return S.settings.sync;
+}
+function syncOn(){ const c=scfg(); return !!(c.url && c.token); }
+
+let pushT=null;
+function queuePush(){
+  if(!syncOn()) return;
+  setSync('pend');
+  clearTimeout(pushT);
+  pushT=setTimeout(()=>syncPush(true), 6000);
+}
+function setSync(state,msg){
+  const c=scfg(); c.state=state; c.msg=msg||''; saveLocal(); paintSync();
+}
+function paintSync(){
+  const el=document.getElementById('syncdot'); if(!el) return;
+  const c=scfg();
+  const map={off:['#5d6673','Sin sincronizar — toca para configurar'],
+             busy:['#4f9cf9','Sincronizando…'],
+             ok:['#3fb950','Al día con tu Drive'],
+             pend:['#e3b341','Cambios sin subir'],
+             err:['#f85149','Error: '+(c.msg||'')]};
+  const m=map[c.state]||map.off;
+  el.style.background=m[0]; el.title=m[1];
+}
+function fechaCorta(t){ if(!t) return 'nunca'; const d=new Date(t);
+  return d.getDate()+'/'+(d.getMonth()+1)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+
+/* Todo lo que llega de la nube se reconstruye campo por campo con el tipo
+   esperado. Si el archivo de Drive fuera manipulado, no puede meter HTML,
+   claves raras ni objetos gigantes dentro de la app. */
+function num_(v){ const n=Number(v); return Number.isFinite(n)?n:null; }
+function txt_(v,max){ return typeof v==='string' ? v.slice(0,max) : ''; }
+
+function saneaLog_(log){
+  const out={};
+  if(!log || typeof log!=='object') return out;
+  Object.keys(log).slice(0,5000).forEach(k=>{
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;              // solo claves de fecha
+    const e=log[k]; if(!e || typeof e!=='object') return;
+    const sets={};
+    Object.keys(e.sets||{}).slice(0,60).forEach(id=>{
+      if(!/^[a-zA-Z0-9_]{1,24}$/.test(id)) return;            // solo ids con forma de ejercicio
+      const arr=e.sets[id]; if(!Array.isArray(arr)) return;
+      sets[id]=arr.slice(0,12).map(x=> (x && typeof x==='object')
+        ? { w:(typeof x.w==='number'? x.w : txt_(x.w,16)), r:num_(x.r), d:(x.d===true) }
+        : {});
+    });
+    out[k]={ sets, knee:num_(e.knee), notes:txt_(e.notes,3000), bw:num_(e.bw),
+             steps:num_(e.steps), mob:(e.mob===true), _ts:num_(e._ts)||0 };
+  });
+  return out;
+}
+
+function saneaSettings_(cfgRem){
+  if(!cfgRem || typeof cfgRem!=='object') return null;
+  const start = /^\d{4}-\d{2}-\d{2}$/.test(cfgRem.start) ? cfgRem.start : null;
+  const ph = [1,2,3].indexOf(cfgRem.phaseOverride)>=0 ? cfgRem.phaseOverride : null;
+  return { start: start || S.settings.start, phaseOverride: ph,
+           kneeClearWeeks: num_(cfgRem.kneeClearWeeks)||0, _ts: num_(cfgRem._ts)||0 };
+}
+
+function saneaSeen_(seen){
+  const out={};
+  if(!seen || typeof seen!=='object') return out;
+  Object.keys(seen).slice(0,3000).forEach(k=>{ if(k.length<60) out[k]=1; });
+  return out;
+}
+
+function mergeLogs(local, remoto){
+  const out=Object.assign({}, local);
+  Object.keys(remoto||{}).forEach(k=>{
+    if(!out[k]) out[k]=remoto[k];
+    else if((remoto[k]._ts||0) > (out[k]._ts||0)) out[k]=remoto[k];
+  });
+  return out;
+}
+
+/* Trae el remoto (sin tocar la UI). Lanza excepción si algo falla. */
+async function traerRemoto_(c){
+  // Lectura por POST a propósito: así el token NO viaja en la barra de direcciones
+  // (las URLs quedan en historiales, registros de servidor y cabeceras Referer).
+  const r=await fetch(c.url,{
+    method:'POST', redirect:'follow',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({token:c.token, op:'read'})
+  });
+  const j=await r.json();
+  if(!j.ok) throw new Error(j.error==='token'?'El token no coincide con el del script':(j.error||'respuesta inválida'));
+  return j.data||{};
+}
+function aplicarRemoto_(rem){
+  if(!rem || typeof rem!=='object') return;
+  S.log  = mergeLogs(S.log, saneaLog_(rem.log));
+  S.seen = Object.assign({}, saneaSeen_(rem.seen), S.seen);
+  const cfgRem = saneaSettings_(rem.settings);
+  if(cfgRem && cfgRem._ts > (S.settings._ts||0)){
+    const guardar=scfg();                       // la URL y el token nunca se sobrescriben
+    S.settings = Object.assign({}, cfgRem, {sync:guardar});
+  }
+}
+/* Quita los días que solo se crearon por abrir la app, sin nada registrado. */
+function podar_(log){
+  const out={};
+  Object.keys(log||{}).forEach(k=>{
+    const e=log[k]||{};
+    const vacio = !e._ts && !e.knee && !e.notes && !e.bw && !e.steps && !e.mob
+                  && !Object.keys(e.sets||{}).length;
+    if(!vacio) out[k]=e;
+  });
+  return out;
+}
+
+async function syncPush(silent){
+  const c=scfg();
+  if(!syncOn()){ if(!silent) toast('Falta configurar la URL y el token.'); return false; }
+  setSync('busy');
+  try{
+    // Fusionar antes de escribir: si el otro dispositivo subió algo mientras
+    // este estaba sin señal, no lo pisamos.
+    aplicarRemoto_(await traerRemoto_(c));
+    const r=await fetch(c.url,{
+      method:'POST', redirect:'follow',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({token:c.token, data:{settings:limpiaSettings(), log:podar_(S.log), seen:S.seen}})
+    });
+    const j=await r.json();
+    if(!j.ok) throw new Error(j.error==='token'?'El token no coincide con el del script':(j.error||'respuesta inválida'));
+    c.lastPush=Date.now(); c.lastPull=Date.now(); saveLocal(); setSync('ok'); render();
+    if(!silent) toast('Subido a tu Drive.');
+    return true;
+  }catch(e){
+    setSync(navigator.onLine===false?'pend':'err', e.message);
+    if(!silent) toast('No se pudo subir: '+e.message);
+    return false;
+  }
+}
+
+async function syncPull(silent){
+  const c=scfg();
+  if(!syncOn()){ if(!silent) toast('Falta configurar la URL y el token.'); return false; }
+  setSync('busy');
+  try{
+    aplicarRemoto_(await traerRemoto_(c));
+    c.lastPull=Date.now();
+    saveLocal(); setSync('ok'); render();
+    if(!silent) toast('Bajado de tu Drive.');
+    return true;
+  }catch(e){
+    setSync('err', e.message);
+    if(!silent) toast('No se pudo bajar: '+e.message);
+    return false;
+  }
+}
+function limpiaSettings(){ const s=Object.assign({},S.settings); delete s.sync; return s; }
+
+function toast(msg){
+  let t=document.getElementById('toast');
+  if(!t){ t=document.createElement('div'); t.id='toast';
+    t.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(100px + env(safe-area-inset-bottom));z-index:200;background:#1c2330;border:1px solid #283040;color:#e6edf3;padding:12px 16px;border-radius:11px;font-size:13.5px;max-width:85%;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.5)';
+    document.body.appendChild(t); }
+  t.textContent=msg; t.style.display='block';
+  clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none',3500);
+}
+
+function openSync(){
+  const c=scfg();
+  openSheet(`<h3>Sincronizar con Google Drive</h3>
+  <div class="tiny" style="margin-bottom:12px">Tus datos viven en un archivo JSON dentro de una carpeta de tu propio Drive. Nada pasa por servidores de terceros.</div>
+  ${syncOn()?`<div class="card">
+    <div class="kv"><span>Estado</span><span>${({off:'Sin configurar',busy:'Sincronizando',ok:'Al día',pend:'Cambios sin subir',err:'Error'})[c.state]||'—'}</span></div>
+    <div class="kv"><span>Última subida</span><span>${fechaCorta(c.lastPush)}</span></div>
+    <div class="kv"><span>Última bajada</span><span>${fechaCorta(c.lastPull)}</span></div>
+    ${c.msg?`<div class="tiny" style="color:var(--bad);margin-top:8px">${esc(c.msg)}</div>`:''}
+  </div>`:`<div class="banner b-warn"><b>Todavía no está configurado</b>Sigue las instrucciones de <b style="display:inline;text-transform:none;letter-spacing:0;font-size:13.5px;color:var(--tx)">LEEME.md</b> para crear el script en tu Drive. Toma unos 5 minutos y se hace una sola vez.</div>`}
+
+  <div class="field"><label>URL del Web App (termina en /exec)</label>
+    <input type="url" id="sy_url" placeholder="https://script.google.com/macros/s/..../exec" value="${esc(c.url)}"></div>
+  <div class="field"><label>Token (el mismo que pusiste en el script)</label>
+    <input type="text" id="sy_tok" placeholder="una palabra secreta tuya" value="${esc(c.token)}"></div>
+  <button class="btn" onclick="guardarSync()">Guardar y probar conexión</button>
+
+  <div class="row2" style="margin-top:8px">
+    <button class="btn ghost sm" onclick="syncPush(false)">Subir ahora</button>
+    <button class="btn ghost sm" onclick="confirmPull()">Bajar de Drive</button>
+  </div>
+
+  <div class="banner b-acc" style="margin-top:14px"><b>Cómo funciona</b>Sube solo cuando hay cambios, 6 segundos después de que dejas de tocar la app, y también al salir. Baja al abrirla. Si estás sin señal en el gym, se queda en amarillo y sube solo cuando vuelvas a tener internet — nunca pierdes una sesión por eso.</div>
+
+  <div class="banner b-warn"><b>Si cambias de celular</b>Abres la app en el nuevo, entras aquí, pegas la misma URL y el mismo token, y le das a <b style="display:inline;text-transform:none;letter-spacing:0;font-size:13.5px;color:var(--tx)">Bajar de Drive</b>. Todo tu historial aparece.</div>
+
+  <button class="btn ghost" onclick="closeModal()">Cerrar</button>`);
+}
+
+async function guardarSync(){
+  // Se valida ANTES de tocar la configuración guardada. Si algo no pasa el filtro,
+  // no se escribe nada: así una URL mala nunca queda registrada, ni en memoria.
+  const url = document.getElementById('sy_url').value.trim();
+  const tok = document.getElementById('sy_tok').value.trim();
+
+  if(url && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec\/?$/.test(url)){
+    toast('Esa URL no tiene la forma de un Web App de Google Apps Script. No la voy a guardar.');
+    return;
+  }
+  if(tok && tok.length<16){
+    if(!confirm('Ese token es corto ('+tok.length+' caracteres).\n\nCualquiera que adivinara la URL y el token podría leer o borrar tu historial. Se recomiendan 20 caracteres o más, al azar.\n\n¿Usarlo de todos modos?')) return;
+  }
+
+  const c=scfg();
+  c.url=url; c.token=tok;
+  saveLocal(); paintSync();
+  if(syncOn()){
+    const ok=await syncPull(true);
+    toast(ok?'Conectado. Datos sincronizados.':'No conectó: '+(scfg().msg||'revisa la URL y el token'));
+    openSync();
+  }
+}
+function confirmPull(){
+  if(confirm('Va a traer lo que hay en tu Drive y combinarlo con lo de este teléfono. Si un día está en los dos lados, gana el más reciente. ¿Seguimos?')) syncPull(false);
+}
+
+/* ---- ¿localStorage disponible? ---- */
+(function(){
+  let ok=false;
+  try{ localStorage.setItem('__t','1'); localStorage.removeItem('__t'); ok=true; }catch(e){}
+  if(!ok) document.getElementById('lswarn').style.display='block';
+})();
+
+/* ---- Service worker: funciona sin señal en el gym ---- */
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+
+/* ---- Mantener pantalla encendida durante la sesión (si el navegador lo permite) ---- */
+let wakeLock=null;
+async function keepAwake(){
+  try{ if('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') keepAwake(); });
+document.body.addEventListener('click',function once(){ keepAwake(); document.body.removeEventListener('click',once); });
+
+render();
+paintSync();
+if(syncOn()) syncPull(true);
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden' && syncOn()) syncPush(true); });
+window.addEventListener('online',()=>{ if(syncOn()) syncPush(true); });
+</script>
+</body>
+</html>
