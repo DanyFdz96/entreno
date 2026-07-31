@@ -95,6 +95,8 @@ button{font-family:inherit}
 .bdg.impact{background:rgba(163,113,247,.16);color:var(--pur)}
 .bdg.mov{background:rgba(79,156,249,.15);color:var(--acc)}
 .bdg.tec{background:rgba(139,150,165,.15);color:var(--tx2)}
+.bdg.myo{background:rgba(63,185,80,.16);color:var(--ok)}
+.ex.opcional{opacity:.9;border-style:dashed}
 .ex-b{border-top:1px solid var(--line);padding:12px 14px;display:none;background:var(--card2)}
 .ex.open .ex-b{display:block}
 .note{font-size:12.8px;color:var(--tx2);line-height:1.55;margin:0 0 8px;padding-left:14px;position:relative}
@@ -208,178 +210,161 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 
 const MG = {pecho:'Pecho',espalda:'Espalda',hombro:'Hombro',biceps:'Bíceps',triceps:'Tríceps',
             cuadriceps:'Cuádriceps',isquios:'Isquios/Glúteo',gemelo:'Gemelo',core:'Core'};
-const MG_TARGET = {pecho:9,espalda:14,hombro:10,biceps:6,triceps:10,cuadriceps:10,isquios:16,gemelo:6,core:6};
+const MG_TARGET = {pecho:9,espalda:14,hombro:13.5,biceps:4.5,triceps:9,cuadriceps:9,isquios:12,gemelo:2,core:3};
 
 const SESSIONS = {
-  pierna1:{
-    title:'Pierna 1', long:'Fuerza — Pierna 1', mins:'50–55 min', leg:true,
+  diaA:{
+    title:'Día A', long:'Circuito A — Prensa · Dominada · Press inclinado · Curl femoral', mins:'~53 min',
+    rodilla:true, impacto:true, circuito:true,
     blocks:[
-      {label:'Tendón + impacto — antes de todo', rest:60, ex:[
-        {id:'esp1',name:'Sentadilla española isométrica',sets:4,target:'30–45 s',unit:'seg',mg:{cuadriceps:0},
-         badges:[['tendon','Tendón']],alert:'tendon',
-         notes:['Banda anclada atrás a la altura de las rodillas. Rodillas a ~90°. Peso en el mediopié, torso vertical.',
-                'HOT|Esto no es calentamiento: es el tratamiento de tu tendinosis. Los isométricos tienen efecto analgésico inmediato y construyen tolerancia del tendón (Yang 2024, Heliyon).',
-                'Intensidad moderada-alta: debe costar, no debe doler más de 3/10.',
-                'No lo saltes aunque no te duela la rodilla ese día. Especialmente si no te duele.']},
+      {label:'Antes del circuito — 3 min de bici y directo aquí', rest:45, ex:[
+        {id:'esp1',name:'Sentadilla española isométrica',sets:3,target:'40 s',unit:'seg',mg:{cuadriceps:0},
+         badges:[['tendon','Tendón'],['tec','Es el calentamiento']],alert:'tendon',
+         notes:['HOT|Sustituye al calentamiento largo: calienta la rodilla y es la dosis de tendón al mismo tiempo.',
+                'Banda anclada atrás a la altura de las rodillas. Rodillas a ~90°, peso en el mediopié.',
+                'Debe costar, no debe doler más de 3/10.']},
         {id:'salto1',name:'Saltos — ver fase',sets:3,target:'según fase',unit:'seg',mg:{},
          badges:[['impact','Impacto óseo']],alert:'salto',jump:true,
-         notes:['HOT|Van con las piernas FRESCAS, antes de la prensa. Saltar cansado es como te lesionas.',
-                'Aterrizaje suave sobre metatarso, rodilla que absorbe, sin ruido seco.',
-                'Descanso completo entre series: el hueso se desensibiliza a los pocos ciclos y necesita pausa para recuperar mecanosensibilidad. 60 saltos en 3 series > 60 saltos seguidos.',
-                'Solo avanzas de fase si llevas 2 semanas sin molestia en la rodilla.']}
+         notes:['HOT|Con las piernas FRESCAS, antes del circuito.',
+                'Aterrizaje suave sobre metatarso, sin ruido seco.',
+                'Descanso completo entre series: el hueso se desensibiliza a los pocos ciclos.']}
       ]},
-      {label:'A — Súper-serie (A1 → A2 → descanso 90–120 s)', rest:110, ex:[
-        {id:'prensa',name:'Prensa 45°',sets:4,target:'8–12',unit:'reps',mg:{cuadriceps:1,isquios:.5},
+      {label:'CIRCUITO · 3 rondas · 20–30 s entre ejercicios', rest:30, ex:[
+        {id:'prensa',name:'1. Prensa 45°',sets:3,target:'8–12',unit:'reps',mg:{cuadriceps:1,isquios:.5},
          badges:[['tempo','Tempo 3s'],['tendon','HSR']],alert:'tempo',
-         notes:['HOT|TEMPO: 3 segundos controlados bajando, 1 s de pausa abajo, subida normal. Cuenta en voz baja.',
-                'Esto es carga pesada y lenta (HSR) — el método con más evidencia para tendinopatía a largo plazo.',
-                'Pies a la anchura de hombros, no bajes tanto que la pelvis se despegue del respaldo.',
-                'Referencia tuya: has llegado a 3 discos de 45 lb + 25 lb por lado. Sube con paciencia, 2.5–5% cuando llegues a 12 reps limpias en las 4 series.']},
-        {id:'curlfem',name:'Curl femoral (acostado o sentado)',sets:4,target:'8–12',unit:'reps',mg:{isquios:1},
-         notes:['Controla la bajada 2–3 s. No dejes que el peso caiga.',
-                'Si es sentado, mantén la cadera pegada al respaldo.']}
-      ]},
-      {label:'B — Súper-serie', rest:90, ex:[
-        {id:'rdl',name:'Peso muerto rumano con mancuernas',sets:3,target:'8–10',unit:'reps',mg:{isquios:1},
-         badges:[['tec','Rango completo']],
-         notes:['HOT|Rango completo = ganancia de movilidad. Baja hasta donde llegues SIN redondear la espalda baja. Ese punto es tu límite real y va a mejorar solo.',
-                'Cadera atrás, no es una sentadilla. Rodillas casi fijas, ligeramente flexionadas.',
-                'Mancuernas rozando las piernas todo el recorrido.']},
-        {id:'gemelo1',name:'Elevación de talón de pie',sets:3,target:'10–15',unit:'reps',mg:{gemelo:1},
-         notes:['Pausa de 1 s arriba y 1 s en el estiramiento de abajo.','Rango completo, sin rebotar.']}
-      ]},
-      {label:'C — Core', rest:60, ex:[
-        {id:'pallof',name:'Pallof press (anti-rotación)',sets:3,target:'10 / lado',unit:'reps',mg:{core:1},
-         notes:['De pie, perpendicular a la polea. Extiende los brazos sin dejar que el torso rote.',
-                'La tensión la aguantas con el abdomen y el glúteo, no con los brazos.']}
-      ]}
-    ]
-  },
-
-  torso1:{
-    title:'Torso 1', long:'Fuerza — Torso 1', mins:'50–55 min',
-    blocks:[
-      {label:'A — Súper-serie (descanso 90–120 s)', rest:110, ex:[
-        {id:'pressinc',name:'Press inclinado con mancuernas',sets:3,target:'6–10',unit:'reps',mg:{pecho:1,hombro:.5,triceps:.5},
-         badges:[['tec','Rango completo']],
-         notes:['Banco a 30°, no más. Arriba de 45° se vuelve press de hombro.',
-                'HOT|Baja hasta sentir estiramiento en el pecho — el rango completo bajo carga te da ganancias de movilidad equivalentes a estirar (Alizadeh 2023). Si te falta rango, baja el peso, no el rango.',
-                'Escápulas retraídas y pegadas al banco todo el tiempo.']},
-        {id:'dominada',name:'Dominada con lastre',sets:3,target:'6–10',unit:'reps',mg:{espalda:1,biceps:.5},
+         notes:['HOT|TEMPO: 3 segundos bajando, 1 s de pausa abajo, subida normal.',
+                'Carga pesada y lenta: lo que la evidencia respalda para tendinopatía.',
+                'Referencia tuya: has llegado a 3 discos de 45 lb + 25 lb por lado.']},
+        {id:'dominada',name:'2. Dominada con lastre',sets:3,target:'6–10',unit:'reps',mg:{espalda:1,biceps:.5},
          badges:[['tec','Lastre']],
-         notes:['HOT|Ya sacas 8–10 sin asistencia. Ponle cinturón de lastre o mancuerna entre los pies para quedarte en 6–10.',
-                'Cuando pases de 10 limpias, sube el lastre. Ese es tu indicador de progreso.',
-                'Cuelgue completo abajo (brazos estirados) — también es trabajo de movilidad de hombro.',
-                'Sube llevando los codos a las costillas, no jalando con los brazos.']}
+         notes:['HOT|Sacas 8–10 sin asistencia: ponle lastre para quedarte en 6–10. Cuando pases de 10 limpias, sube el lastre.',
+                'Cuelgue completo abajo — también es movilidad de hombro.',
+                'Codos a las costillas, no jales con los brazos.']},
+        {id:'pressinc',name:'3. Press inclinado con mancuernas',sets:3,target:'6–10',unit:'reps',mg:{pecho:1,hombro:.5,triceps:.5},
+         badges:[['tec','Rango completo']],
+         notes:['Banco a 30°, no más.',
+                'HOT|Baja hasta sentir estiramiento en el pecho. Rango completo bajo carga = ganancia de movilidad. Si te falta rango, baja el peso, no el rango.']},
+        {id:'curlfem',name:'4. Curl femoral',sets:3,target:'8–12',unit:'reps',mg:{isquios:1},
+         notes:['Controla la bajada 2–3 s.','Y de aquí vuelves a la prensa para la siguiente ronda.']}
       ]},
-      {label:'B — Súper-serie', rest:90, ex:[
-        {id:'pressmil',name:'Press militar sentado con mancuernas',sets:3,target:'8–12',unit:'reps',mg:{hombro:1,triceps:.5},
-         badges:[['mov','Movilidad']],
-         notes:['HOT|Este es tu mejor ejercicio de movilidad de hombro disfrazado de fuerza. Extiende COMPLETO arriba, brazos junto a las orejas.',
-                'Si no puedes llegar arriba sin arquear la espalda baja, ese es tu déficit de flexión de hombro. Baja el peso y trabaja el rango.',
-                'Costillas abajo, glúteo apretado, no arquees la lumbar.']},
-        {id:'remomanc',name:'Remo con mancuerna a una mano',sets:3,target:'8–12',unit:'reps',mg:{espalda:1,biceps:.5},
+      {label:'Cierre — opcional si vas justo de tiempo', rest:20, ex:[
+        {id:'facepull',name:'Face pull con polea o banda',sets:4,target:'myo-reps',unit:'reps',mg:{espalda:.25,hombro:.5},
+         badges:[['myo','Myo-reps'],['mov','Salud de hombro']],alert:'myo',myo:true,opcional:true,
+         filas:['Activación 15–20','Mini 5–6','Mini 5–6','Mini 5–6'],
+         notes:['HOT|Si solo puedes hacer un opcional en la semana, que sea este: es el que atiende tu problema de hombros.',
+                'Codos altos, rotación externa al final, pausa 1 s. Poco peso.']}
+      ]}
+    ]
+  },
+
+  diaB:{
+    title:'Día B', long:'Circuito B — Extensión · Remo · Press militar · Peso muerto rumano', mins:'~48 min',
+    rodilla:true, circuito:true,
+    blocks:[
+      {label:'Antes del circuito — 3 min de bici y directo aquí', rest:45, ex:[
+        {id:'esp2',name:'Sentadilla española isométrica',sets:3,target:'40 s',unit:'seg',mg:{cuadriceps:0},
+         badges:[['tendon','Tendón'],['tec','Es el calentamiento']],alert:'tendon',
+         notes:['HOT|La tendinopatía se resuelve cargando progresivamente, no estirando.',
+                'Hoy hay extensión de rodilla: este bloque no se salta.']}
+      ]},
+      {label:'CIRCUITO · 3 rondas · 20–30 s entre ejercicios', rest:30, ex:[
+        {id:'extrod',name:'1. Extensión de rodilla',sets:3,target:'10–15',unit:'reps',mg:{cuadriceps:1},
+         badges:[['tempo','Tempo 3s'],['tendon','HSR']],alert:'tempo',
+         notes:['HOT|TEMPO: 3 segundos en la BAJADA. Sin tempo no te sirve para el tendón.',
+                'HOT|No es tu enemiga: carga tu tendón cuadricipital de forma directa y controlable.',
+                'Rango medio al inicio. Pausa 1 s arriba.']},
+        {id:'remomanc',name:'2. Remo con mancuerna a una mano',sets:3,target:'8–12',unit:'reps',mg:{espalda:1,biceps:.5},
          notes:['Estiramiento completo abajo, dejando que la escápula se abra.',
-                'Jala hacia la cadera, codo pegado al cuerpo.']}
+                'Jala hacia la cadera, codo pegado al cuerpo. Torso quieto.']},
+        {id:'pressmil',name:'3. Press militar sentado con mancuernas',sets:3,target:'8–12',unit:'reps',mg:{hombro:1,triceps:.5},
+         badges:[['mov','Movilidad']],
+         notes:['HOT|Tu mejor ejercicio de movilidad de hombro disfrazado de fuerza. Extiende COMPLETO arriba, brazos junto a las orejas.',
+                'Si no llegas sin arquear la lumbar, ese es tu déficit: baja el peso y trabaja el rango.',
+                'Costillas abajo, glúteo apretado.']},
+        {id:'rdl',name:'4. Peso muerto rumano con mancuernas',sets:3,target:'8–10',unit:'reps',mg:{isquios:1},
+         badges:[['tec','Rango completo']],
+         notes:['HOT|Baja hasta donde llegues SIN redondear la espalda baja. Ese punto va a mejorar solo.',
+                'Cadera atrás, no es una sentadilla. Mancuernas rozando las piernas.']}
       ]},
-      {label:'C — Súper-serie hombro', rest:60, ex:[
-        {id:'lateral',name:'Elevaciones laterales',sets:2,target:'12–15',unit:'reps',mg:{hombro:1},
-         notes:['Peso ligero, sin impulso. Sube hasta la altura del hombro, no más.','Meñique ligeramente arriba del pulgar.']},
-        {id:'facepull',name:'Face pull con polea o banda',sets:2,target:'15–20',unit:'reps',mg:{espalda:.5,hombro:.5},
-         badges:[['mov','Salud de hombro']],
-         notes:['HOT|Este es el más importante para tu problema de hombros y postura, y el que más se salta la gente.',
-                'Jala hacia la frente separando las manos, terminando con los codos altos y rotación externa.',
-                'Poco peso, mucho control. Pausa 1 s al final del recorrido.']}
-      ]},
-      {label:'D — Serie recta', rest:60, ex:[
-        {id:'curl',name:'Curl bíceps con mancuernas',sets:2,target:'10–12',unit:'reps',mg:{biceps:1},
-         notes:['Sin balanceo. Baja controlado 2 s.']}
+      {label:'Cierre — opcional si vas justo de tiempo', rest:20, ex:[
+        {id:'gemelo1',name:'Elevación de talón de pie',sets:4,target:'myo-reps',unit:'reps',mg:{gemelo:.5},
+         badges:[['myo','Myo-reps'],['tec','Opcional']],alert:'myo',myo:true,opcional:true,
+         filas:['Activación 12–15','Mini 4–5','Mini 4–5','Mini 4–5'],
+         notes:['Con las mismas mancuernas del peso muerto rumano.',
+                'Pausa 1 s arriba y 1 s en el estiramiento de abajo.']}
       ]}
     ]
   },
 
-  torso2:{
-    title:'Torso 2', long:'Fuerza — Torso 2', mins:'50–55 min',
+  diaC:{
+    title:'Día C', long:'Circuito C — Hip thrust · Remo polea · Fondos · Rueda', mins:'~44 min',
+    circuito:true,
     blocks:[
-      {label:'A — Súper-serie (descanso 90–120 s)', rest:110, ex:[
-        {id:'pressplano',name:'Press plano (mancuernas o barra)',sets:3,target:'8–12',unit:'reps',mg:{pecho:1,triceps:.5},
-         notes:['Con mancuernas ganas rango; con barra ganas carga. Alterna cada bloque de 6 semanas.',
-                'Baja controlado, sin rebotar en el pecho.']},
-        {id:'remopolea',name:'Remo en polea baja (agarre neutro)',sets:3,target:'8–12',unit:'reps',mg:{espalda:1,biceps:.5},
+      {label:'CIRCUITO · 3 rondas · 20–30 s entre ejercicios', rest:30, ex:[
+        {id:'hipthrust',name:'1. Hip thrust con mancuerna sobre banco',sets:3,target:'8–12',unit:'reps',mg:{isquios:1},
+         notes:['HOT|Con MANCUERNA, no con barra. Montar la barra con almohadilla te comía 3 minutos.',
+                'Escápulas en el borde del banco, barbilla al pecho, costillas abajo.',
+                'Pausa 1 s arriba apretando glúteo. No hiperextiendas la lumbar.']},
+        {id:'remopolea',name:'2. Remo en polea baja (agarre neutro)',sets:3,target:'8–12',unit:'reps',mg:{espalda:1,biceps:.5},
          badges:[['mov','Rango']],
-         notes:['HOT|Deja que la escápula se estire hacia adelante al soltar — ahí está el trabajo de movilidad torácica.',
-                'Torso quieto: no uses la espalda baja para jalar.']}
-      ]},
-      {label:'B — Súper-serie', rest:90, ex:[
-        {id:'fondos',name:'Fondos en paralelas con lastre',sets:3,target:'8–12',unit:'reps',mg:{pecho:1,triceps:1},
+         notes:['HOT|Deja que la escápula se estire hacia adelante al soltar — ahí está la movilidad torácica.',
+                'Torso quieto: no uses la espalda baja para jalar.']},
+        {id:'fondos',name:'3. Fondos en paralelas con lastre',sets:3,target:'8–12',unit:'reps',mg:{pecho:1,triceps:1},
          badges:[['tec','Lastre'],['tendon','Ojo hombro']],
-         notes:['HOT|Sacas 12+ a peso corporal, o sea que ya no es hipertrofia, es resistencia. Empieza con 5–10 kg de lastre para caer en 8–12.',
-                'HOT|NO bajes más allá de que el brazo quede paralelo al piso. Con la movilidad de hombro que quieres corregir, bajar de más es donde se irrita la articulación.',
-                'Torso ligeramente inclinado al frente para cargar más pecho y descargar el hombro.']},
-        {id:'pullover',name:'Pull-over en polea alta',sets:3,target:'10–12',unit:'reps',mg:{espalda:1},
-         badges:[['mov','Dorsal']],
-         notes:['HOT|Trabaja el dorsal en su rango largo — el dorsal corto es el limitante #1 para levantar los brazos por encima de la cabeza.',
-                'Brazos casi rectos, el movimiento sale del hombro, no del codo.']}
+         notes:['HOT|Sacas 12+ a peso corporal: eso ya es resistencia. Empieza con 5–10 kg para caer en 8–12.',
+                'HOT|NO bajes más allá de que el brazo quede paralelo al piso. Ahí se irrita el hombro.',
+                'Torso ligeramente inclinado al frente.']},
+        {id:'rueda',name:'4. Rueda abdominal — de pie con tope',sets:3,target:'8–12',unit:'reps',mg:{core:1},
+         badges:[['tec','Por reps']],alert:'rueda',
+         notes:['HOT|Por REPETICIONES, no por tiempo. Es un ejercicio dinámico.',
+                'HOT|Progresas ALEJANDO EL TOPE, no sumando reps.',
+                'La costilla manda: si lo sientes en la lumbar y no en el abdomen, te pasaste del rango.',
+                'Si prefieres tu esquema de 10 de pie + 10 de rodillas, hazlo — cuenta igual.']}
       ]},
-      {label:'C — Súper-serie hombro', rest:60, ex:[
-        {id:'arnold',name:'Press Arnold o press de pie con mancuernas',sets:2,target:'10–12',unit:'reps',mg:{hombro:1,triceps:.5},
-         notes:['Rango completo arriba. Costillas abajo.']},
-        {id:'pullapart',name:'Pull-apart con banda',sets:2,target:'15–20',unit:'reps',mg:{espalda:.5,hombro:.5},
-         badges:[['mov','Postura']],
-         notes:['Brazos rectos, separa hasta tocarte el pecho con la banda.','Pausa 1 s al final. Lento.']}
-      ]},
-      {label:'D — Serie recta', rest:60, ex:[
-        {id:'triceps',name:'Extensión de tríceps en polea',sets:2,target:'10–12',unit:'reps',mg:{triceps:1},
-         notes:['Codos fijos junto al torso.']}
+      {label:'Cierre — opcional si vas justo de tiempo', rest:20, ex:[
+        {id:'lateral',name:'Elevaciones laterales',sets:4,target:'myo-reps',unit:'reps',mg:{hombro:.5},
+         badges:[['myo','Myo-reps'],['tec','Opcional']],alert:'myo',myo:true,opcional:true,
+         filas:['Activación 12–15','Mini 4–5','Mini 4–5','Mini 4–5'],
+         notes:['Peso ligero, sin impulso. Hasta la altura del hombro, no más.']}
       ]}
     ]
   },
 
-  pierna2:{
-    title:'Pierna 2', long:'Fuerza — Pierna 2', mins:'50–55 min', leg:true,
+  diaD:{
+    title:'Día D', long:'Circuito D — Búlgara · Pull-over · Press plano · Press Arnold', mins:'~56 min',
+    rodilla:true, impacto:true, circuito:true,
     blocks:[
-      {label:'Tendón + impacto — antes de todo', rest:60, ex:[
-        {id:'esp2',name:'Sentadilla española isométrica',sets:4,target:'30–45 s',unit:'seg',mg:{cuadriceps:0},
+      {label:'Antes del circuito — 3 min de bici y directo aquí', rest:45, ex:[
+        {id:'esp3',name:'Sentadilla española isométrica',sets:3,target:'40 s',unit:'seg',mg:{cuadriceps:0},
          badges:[['tendon','Tendón']],alert:'tendon',
-         notes:['Igual que el lunes. Es tu dosis de tendón, no calentamiento.',
-                'HOT|La tendinopatía se resuelve cargando progresivamente, no estirando. Los masajes de descarga te quitan el síntoma sin cambiar la estructura.']},
+         notes:['HOT|Hoy hay búlgara, que es el ejercicio que más puede molestarte la rodilla. Este bloque no se salta.']},
         {id:'salto2',name:'Saltos — ver fase',sets:3,target:'según fase',unit:'seg',mg:{},
          badges:[['impact','Impacto óseo']],alert:'salto',jump:true,
-         notes:['HOT|Piernas frescas. Antes de todo lo pesado.',
-                'Aterrizaje absorbido y silencioso. Si suena seco, estás aterrizando rígido.',
-                'Descanso completo entre series.']}
+         notes:['HOT|Piernas frescas, antes del circuito.','Aterrizaje absorbido y silencioso.']}
       ]},
-      {label:'A — Súper-serie unilateral', rest:100, ex:[
-        {id:'bulgara',name:'Zancada búlgara con mancuernas',sets:3,target:'8–10 / pierna',unit:'reps',mg:{cuadriceps:1,isquios:.5},
+      {label:'CIRCUITO · 3 rondas · 20–30 s entre ejercicios', rest:30, ex:[
+        {id:'bulgara',name:'1. Zancada búlgara con mancuernas',sets:3,target:'8–10 / pierna',unit:'reps',mg:{cuadriceps:1,isquios:.5},
          badges:[['tendon','Ojo rodilla']],
          notes:['HOT|Rango que NO duela. Si la rodilla derecha protesta, acorta el rango antes de quitar el ejercicio.',
-                'Pie de atrás sobre banco, torso ligeramente inclinado al frente = más glúteo, menos tendón rotuliano.',
-                'Empieza siempre por la pierna derecha (la de la tendinosis) e iguala repeticiones con la izquierda.']},
-        {id:'rdl1p',name:'Peso muerto rumano a una pierna',sets:3,target:'8–10 / pierna',unit:'reps',mg:{isquios:1},
-         notes:['Con una mancuerna en la mano contraria a la pierna de apoyo.','Cadera cerrada, no la abras al bajar.']}
+                'Torso ligeramente al frente = más glúteo, menos tendón rotuliano.',
+                'Empieza por la pierna derecha e iguala repeticiones con la izquierda.',
+                'HOT|Es el ejercicio más lento de la semana: dos piernas por serie. Ten banco y mancuernas listos.']},
+        {id:'pullover',name:'2. Pull-over en polea alta',sets:3,target:'10–12',unit:'reps',mg:{espalda:1},
+         badges:[['mov','Dorsal']],
+         notes:['HOT|Trabaja el dorsal en rango largo — el dorsal corto es el limitante #1 para levantar los brazos.',
+                'Brazos casi rectos, el movimiento sale del hombro.']},
+        {id:'pressplano',name:'3. Press plano (mancuernas o barra)',sets:3,target:'8–12',unit:'reps',mg:{pecho:1,triceps:.5},
+         notes:['Con mancuernas ganas rango; con barra ganas carga. Alterna cada bloque de 6 semanas.',
+                'Baja controlado, sin rebotar en el pecho.']},
+        {id:'arnold',name:'4. Press Arnold o press de pie con mancuernas',sets:3,target:'10–12',unit:'reps',mg:{hombro:1,triceps:.5},
+         notes:['Rango completo arriba. Costillas abajo.',
+                'Va después del pull-over para que el hombro llegue con descanso del press plano.']}
       ]},
-      {label:'B — Súper-serie', rest:90, ex:[
-        {id:'extrod',name:'Extensión de rodilla',sets:3,target:'10–15',unit:'reps',mg:{cuadriceps:1},
-         badges:[['tempo','Tempo 3s'],['tendon','HSR']],alert:'tempo',
-         notes:['HOT|TEMPO: 3 segundos controlados en la BAJADA. Sin tempo, este ejercicio no te sirve para el tendón.',
-                'HOT|La extensión de rodilla NO es tu enemiga. Es el ejercicio que carga tu tendón cuadricipital de forma más directa y controlable — por eso está aquí.',
-                'Rango medio al inicio: evita los últimos grados de flexión profunda las primeras semanas.',
-                'Pausa 1 s arriba con el cuádriceps apretado.']},
-        {id:'hipthrust',name:'Hip thrust con barra sobre banco',sets:3,target:'8–12',unit:'reps',mg:{isquios:1},
-         notes:['Sustituye la máquina que no tienen en tu gym. Barra con almohadilla, escápulas en el borde del banco.',
-                'Barbilla al pecho, costillas abajo. Pausa 1 s arriba apretando glúteo.',
-                'No hiperextiendas la lumbar arriba — el rango sale de la cadera.']}
-      ]},
-      {label:'C — Súper-serie', rest:60, ex:[
-        {id:'gemelo2',name:'Elevación de talón sentado',sets:3,target:'12–15',unit:'reps',mg:{gemelo:1},
-         notes:['Sentado trabaja el sóleo (fibras lentas): más repeticiones, más pausa abajo.']},
-        {id:'rueda',name:'Rueda abdominal — de pie con tope',sets:3,target:'8–12',unit:'reps',mg:{core:1},
-         badges:[['tempo','Tempo 3s'],['tec','Por reps']],alert:'rueda',
-         notes:['HOT|Se cuenta por REPETICIONES, no por tiempo. Es un ejercicio dinámico. El tiempo es solo para isométricos (plancha, sentadilla española).',
-                'HOT|Progresas ALEJANDO EL TOPE, no sumando reps. Cuando llegues a 12 cómodas, mueve el tope ~5 cm y regresa a 8.',
-                'Tempo 3 s en la salida + pausa 1 s en el punto más lejano que controles. Ahí está el estímulo.',
-                'La costilla manda: si sientes el estiramiento en la lumbar y no en el abdomen, te pasaste del rango. Retroversión de pelvis, costillas abajo.',
-                'Tu esquema actual (10 de pie con tope + 10 de rodillas sin tope) está bien y es más avanzado que lo prescrito. Si lo prefieres, cuenta como 2 series por bloque.']}
+      {label:'Cierre — opcional si vas justo de tiempo', rest:20, ex:[
+        {id:'facepull2',name:'Face pull con polea o banda',sets:4,target:'myo-reps',unit:'reps',mg:{espalda:.25,hombro:.5},
+         badges:[['myo','Myo-reps'],['mov','Salud de hombro']],alert:'myo',myo:true,opcional:true,
+         filas:['Activación 15–20','Mini 5–6','Mini 5–6','Mini 5–6'],
+         notes:['Segunda dosis de la semana. Es el ejercicio con mejor retorno para tus hombros.']}
       ]}
     ]
   }
@@ -397,7 +382,9 @@ const MOBILITY = [
   {name:'Dislocaciones de hombro con banda o palo',dur:45,reps:'10–15 repeticiones',x:1,
    cue:'Agarre ancho. Pasa la banda de adelante hacia atrás por encima de la cabeza con los brazos RECTOS. Si tienes que doblar los codos, abre más el agarre. Lento, sin forzar.'},
   {name:'Postura del niño con rotación',dur:45,reps:'45 s por lado',x:2,
-   cue:'De rodillas, glúteo a los talones, brazos extendidos al frente. Pasa una mano por debajo del otro brazo rotando el torso. Respira profundo en la posición: la exhalación larga es lo que gana rango.'}
+   cue:'De rodillas, glúteo a los talones, brazos extendidos al frente. Pasa una mano por debajo del otro brazo rotando el torso. Respira profundo en la posición: la exhalación larga es lo que gana rango.'},
+  {name:'Pull-apart con banda',dur:45,reps:'15–20 repeticiones',x:1,
+   cue:'Salió del gym para ahorrarte tiempo y aquí rinde igual. Brazos rectos, separa la banda hasta tocarte el pecho. Pausa 1 s al final, lento. Es trabajo de escápula y postura, no de fuerza.'},
 ];
 
 const PHASES = {
@@ -415,9 +402,9 @@ const PHASES = {
      int:{rounds:4,work:240,rest:180,name:'4 × 4 min al 85–90% FC máx / 3 min suave — protocolo noruego'}}
 };
 
-const SCHEDULE = {1:'pierna1',2:'torso1',3:'cardio',4:'torso2',5:'pierna2',6:'caminata',0:'descanso'};
+const SCHEDULE = {1:'diaA',2:'diaB',3:'cardio',4:'diaC',5:'diaD',6:'caminata',0:'descanso'};
 const DAYNAME = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
-const DAYSHORT = {pierna1:'Pierna 1',torso1:'Torso 1',cardio:'Bici',torso2:'Torso 2',pierna2:'Pierna 2',caminata:'Caminar',descanso:'Off'};
+const DAYSHORT = {diaA:'A',diaB:'B',cardio:'Bici',diaC:'C',diaD:'D',caminata:'Caminar',descanso:'Off'};
 
 /* ============================================================ STATE */
 const LS='dany_train_v1';
@@ -524,12 +511,17 @@ function renderStrength(key,ss){
   </div>`;
 
   h+=controlDia();
-  h+=`<div class="banner b-acc"><b>Calentamiento</b>3 min bici o caminadora suave · 2 min de movilidad específica (torácica en torso, cadera y tobillo en pierna) · 1–2 series de aproximación ligeras del primer ejercicio.</div>`;
+  h+= ss.rodilla
+    ? `<div class="banner b-acc"><b>Calentamiento</b>3 min de bici suave y directo a la sentadilla española. <b style="display:inline;text-transform:none;letter-spacing:0;font-size:13.5px;color:var(--tx)">Los isométricos SON el calentamiento</b> — calientan la rodilla y son la dosis de tendón al mismo tiempo. No los hagas por separado.</div>`
+    : `<div class="banner b-acc"><b>Calentamiento</b>3 min de bici · 2 min de movilidad torácica · 1–2 series de aproximación del primer ejercicio. Total 6 min.</div>`;
+  if(ss.circuito) h+=`<div class="banner b-ok" onclick="showAlert('circuito')" style="cursor:pointer"><b>Cómo se hace el circuito</b>Ejercicio 1 → 20–30 s → 2 → 20–30 s → 3 → 20–30 s → 4 → y vuelves al 1. Tres rondas. <b style="display:inline;text-transform:none;letter-spacing:0;font-size:13.5px;color:var(--tx)">Cada músculo descansa ~6 min</b> entre sus series, sin que tú estés parado. Toca aquí para el detalle.</div>`;
 
-  if(ss.leg){
+  if(ss.rodilla){
     const kn=e.knee;
     h+=`<div class="banner ${kn===null?'b-warn':(kn<=3?'b-ok':'b-bad')}" onclick="openKnee()" style="cursor:pointer">
       <b>Dolor de rodilla</b>${kn===null?'Registra cuánto te duele la rodilla derecha ANTES de entrenar. 0 = nada. Toca aquí.':'Hoy: '+kn+'/10 — '+kneeDesc(kn)+' '+kneeAdvice(kn)}</div>`;
+  }
+  if(ss.impacto){
     h+=`<div class="banner b-pur"><b>Fase de impacto ${ph} · semanas ${PHASES[ph].w}</b>${PHASES[ph].jump}<br><b style="display:inline;text-transform:none;letter-spacing:0;font-size:13.5px;color:var(--tx)">Dosis: ${PHASES[ph].jumpDose}</b></div>`;
   }
 
@@ -557,8 +549,8 @@ function controlDia(){
   </div>`;
 }
 
-const TODAS=[['pierna1','Pierna 1'],['torso1','Torso 1'],['cardio','Intervalos + movilidad'],
-             ['torso2','Torso 2'],['pierna2','Pierna 2'],['caminata','Caminata larga'],['descanso','Descanso']];
+const TODAS=[['diaA','Circuito A'],['diaB','Circuito B'],['cardio','Intervalos + movilidad'],
+             ['diaC','Circuito C'],['diaD','Circuito D'],['caminata','Caminata larga'],['descanso','Descanso']];
 
 function openCambiar(){
   const act=sesionDe(viewDate), d=parseD(viewDate);
@@ -678,13 +670,13 @@ function renderEx(x,e,rest,ph){
     const s=arr[i]||{};
     rows+=`<div class="srow">
       <div class="sn">${i+1}</div>
-      <input type="${x.unit==='seg'?'text':'number'}" step="0.5" inputmode="${x.unit==='seg'?'text':'decimal'}" placeholder="${x.jump?esc((PHASES[ph].jumpFilas||[])[i]||''):(prev&&prev[i]?esc(String(prev[i].w??'')):'—')}" value="${esc(String(s.w??''))}" oninput="setSet('${x.id}',${i},'w',this.value)">
+      <input type="${x.unit==='seg'?'text':'number'}" step="0.5" inputmode="${x.unit==='seg'?'text':'decimal'}" placeholder="${x.jump?esc((PHASES[ph].jumpFilas||[])[i]||''):(x.filas?esc(x.filas[i]||''):(prev&&prev[i]?esc(String(prev[i].w??'')):'—'))}" value="${esc(String(s.w??''))}" oninput="setSet('${x.id}',${i},'w',this.value)">
       <input type="number" inputmode="numeric" placeholder="${prev&&prev[i]?esc(String(prev[i].r??'')):'—'}" value="${esc(String(s.r??''))}" oninput="setSet('${x.id}',${i},'r',this.value)" ${x.unit==='seg'?'disabled style="opacity:.3"':''}>
       <div class="sdone ${s.d?'on':''}" onclick="toggleSet('${x.id}',${i},${rest})">✓</div>
     </div>`;
   }
 
-  return `<div class="ex ${allDone?'done':''}" id="ex-${x.id}">
+  return `<div class="ex ${allDone?'done':''} ${x.opcional?'opcional':''}" id="ex-${x.id}">
     <div class="ex-h" onclick="toggleOpen('${x.id}')">
       <div class="ex-n">
         <div class="nm">${esc(x.name)}</div>
@@ -848,6 +840,17 @@ const ALERTS={
   <p class="note hot"><b>Descanso completo entre series.</b> El hueso se desensibiliza a los pocos ciclos de carga y necesita pausa para recuperar mecanosensibilidad — insertar descansos puede duplicar la respuesta anabólica. 60 saltos en 3 series valen más que 60 seguidos.</p>
   <p class="note">Solo avanzas de fase si llevas <b>2 semanas sin molestia</b> en la rodilla. Si duele, regresas una fase. Esto es una inversión a 40 años, no hay prisa.</p>
   <p class="note">Referencia: +1.50% de DMO en cuello femoral con entrenamiento de saltos (Kato 2024, J Sports Sci). Tienes 30 años — lo que construyas ahora es lo que gastas a los 70.</p>`},
+  circuito:{t:'Cómo se hace el circuito',h:`<p class="note hot">Ejercicio 1 → respiras 20–30 s → ejercicio 2 → 20–30 s → 3 → 20–30 s → 4 → y vuelves al 1. <b>Tres rondas completas.</b></p>
+  <p class="note">No descansas 90 segundos entre series del mismo ejercicio: descansas mientras haces los otros tres. Cada músculo recibe <b>~6 minutos</b> entre sus series, que es más de los 3 minutos que la evidencia señala como óptimos (Schoenfeld 2016).</p>
+  <p class="note hot">La condición para que esto funcione: los cuatro ejercicios trabajan músculos <b>que no compiten entre sí</b>. Pierna → jalón → empuje → pierna. Si encadenaras dos ejercicios del mismo músculo, sí perderías carga.</p>
+  <p class="note">Registra la ronda 1 en la fila 1 de cada ejercicio, la ronda 2 en la fila 2, y así.</p>
+  <p class="note hot">Si una máquina está ocupada cuando te toca, <b>no esperes</b>: brinca al siguiente ejercicio y la retomas al dar la vuelta. Esperar parado es lo que te hace pasar de la hora.</p>
+  <p class="note">La revisión sistemática de súper-series (2025) encontró que este formato reduce la duración de la sesión sin comprometer volumen, activación muscular, recuperación percibida ni las adaptaciones crónicas en fuerza e hipertrofia.</p>`},
+  myo:{t:'Myo-reps — el mismo estímulo en un tercio del tiempo',h:`<p class="note hot">Una serie de <b>activación</b> llevada cerca del fallo, y luego <b>3 mini-series</b> de 4–6 repeticiones separadas por solo <b>20 segundos</b> de descanso.</p>
+  <p class="note">Concretamente: 12–15 repeticiones → cuentas 20 s → 5 más → 20 s → 5 más → 20 s → 5 más. Y ya. Todo el ejercicio te toma unos 3 minutos.</p>
+  <p class="note hot">Por qué funciona: las mini-series entran ya con el músculo fatigado, así que casi todas sus repeticiones son estimulantes. Un ensayo de 8 semanas encontró la misma hipertrofia y fuerza que las series tradicionales con ~30% menos de volumen-carga.</p>
+  <p class="note">Solo aplica a los ejercicios de aislamiento del cierre. <b>En los compuestos NO recortes el descanso</b>: ahí descansar 3 minutos produce más músculo que descansar 1 (Schoenfeld 2016). Por eso el descanso largo se quedó donde importa.</p>
+  <p class="note">Si acabas la activación y no llegas ni a 4 repeticiones en la primera mini-serie, empezaste demasiado pesado.</p>`},
   rueda:{t:'Rueda abdominal — por reps, no por tiempo',h:`<p class="note hot">Es un ejercicio <b>dinámico</b>: se cuenta en repeticiones. El tiempo en segundos es solo para <b>isométricos</b> (plancha, sentadilla española, hollow hold), donde no hay movimiento que contar.</p>
   <p class="note hot">Progresas <b>alejando el tope</b>, no sumando repeticiones. Cuando llegues a 12 cómodas, mueve el tope ~5 cm y regresa a 8. Ese es tu "subir el peso".</p>
   <p class="note">Tempo 3 s en la salida + pausa de 1 s en el punto más lejano que puedas controlar.</p>
@@ -1052,6 +1055,15 @@ function openRef(){
     <p class="note hot">Rodilla: la escala es de <b>dolor</b> — 0 es que no la sientes, 10 es dolor fuerte. Hasta 3/10 durante el ejercicio y que se calme en 24 h = sigue normal. Más = baja carga, no suspendas.</p>
     <p class="note">Fases de saltos e intervalos avanzan solas cada 4 semanas, pero solo subes de fase de saltos si llevas 2 semanas sin molestia.</p>
   </div>
+  <div class="sec-t">Por qué el programa cambió a circuitos</div>
+  <div class="card">
+    <p class="note">Medimos tus sesiones reales: 80 y 103 minutos con el diseño anterior de series rectas. Con circuitos de 4 ejercicios × 3 rondas, el mismo trabajo cabe en 44–56 min.</p>
+    <p class="note hot">Corrección de algo que te dije mal: critiqué el formato de circuito diciendo que degrada la carga. Eso aplica a circuitos del <b>mismo</b> músculo o con descansos cortos. Con músculos que no compiten, cada uno recibe ~6 min de descanso — más de los 3 min óptimos. Tu formato era mejor que el mío.</p>
+    <p class="note">Lo que sí conservé del rediseño: menos ejercicios totales, aislamiento en myo-reps, hip thrust con mancuerna en vez de barra, y los isométricos como calentamiento.</p>
+    <p class="note hot">Si una estación está ocupada, brinca al siguiente ejercicio y la retomas al dar la vuelta. Nunca esperes parado.</p>
+    <p class="note">El último bloque de cada sesión es opcional. Si vas justo, ese se cae — no el circuito.</p>
+  </div>
+
   <div class="sec-t">Cuando la semana no sale como estaba</div>
   <div class="card">
     <p class="note"><b>Cambiar sesión de hoy:</b> hace solo ese día distinto, sin tocar el resto de la semana. Úsalo si quieres intercambiar dos días entre sí.</p>
