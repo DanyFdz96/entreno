@@ -402,6 +402,33 @@ const PHASES = {
      int:{rounds:4,work:240,rest:180,name:'4 × 4 min al 85–90% FC máx / 3 min suave — protocolo noruego'}}
 };
 
+/* ============================================================ CATÁLOGO
+   Los programas cambian; los registros no deben cambiar con ellos.
+   Aquí viven TODOS los ejercicios que has usado alguna vez, incluidos los
+   que ya salieron del programa. El volumen histórico se calcula desde aquí,
+   no desde la rutina de hoy — así una semana de hace dos meses sigue
+   contando lo que de verdad hiciste. */
+const RETIRADOS = {
+  curl:      {name:'Curl bíceps con mancuernas',      mg:{biceps:1}},
+  triceps:   {name:'Extensión de tríceps en polea',   mg:{triceps:1}},
+  pallof:    {name:'Pallof press (anti-rotación)',    mg:{core:1}},
+  pullapart: {name:'Pull-apart con banda',            mg:{espalda:.5,hombro:.5}},
+  gemelo2:   {name:'Elevación de talón sentado',      mg:{gemelo:1}},
+  rdl1p:     {name:'Peso muerto rumano a una pierna', mg:{isquios:1}}
+};
+const CATALOGO = (function(){
+  const c = Object.assign({}, RETIRADOS);
+  Object.keys(SESSIONS).forEach(function(sk){
+    SESSIONS[sk].blocks.forEach(function(b){ b.ex.forEach(function(x){
+      c[x.id] = { name: x.name.replace(/^\d+\.\s*/,''), mg: x.mg||{}, actual:true };
+    });});
+  });
+  return c;
+})();
+function catNombre(id){ return (CATALOGO[id] && CATALOGO[id].name) || id; }
+function catMg(id){ return (CATALOGO[id] && CATALOGO[id].mg) || {}; }
+function seriesHechas(arr){ return (arr||[]).filter(x=>x&&x.d).length; }
+
 const SCHEDULE = {1:'diaA',2:'diaB',3:'cardio',4:'diaC',5:'diaD',6:'caminata',0:'descanso'};
 const DAYNAME = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 const DAYSHORT = {diaA:'A',diaB:'B',cardio:'Bici',diaC:'C',diaD:'D',caminata:'Caminar',descanso:'Off'};
@@ -417,7 +444,11 @@ function load(){
 }
 function save(){ try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){alert('No pude guardar. ¿Estás en modo privado?');} queuePush(); }
 function saveLocal(){ try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){} }
-function stamp(){ entry(viewDate)._ts=Date.now(); }
+function stamp(){
+  const e=entry(viewDate);
+  e._ts=Date.now();
+  if(!e.prog) e.prog=sesionDe(viewDate);   // deja constancia de qué rutina se hizo ese día
+}
 function stampCfg(){ S.settings._ts=Date.now(); }
 function todayKey(){const d=new Date();return ymd(d);}
 function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -510,6 +541,13 @@ function renderStrength(key,ss){
     </div>
   </div>`;
 
+  const huerf = Object.keys(e.sets||{}).filter(function(id){
+    if(!seriesHechas(e.sets[id])) return false;
+    return !ss.blocks.some(b=>b.ex.some(x=>x.id===id));
+  });
+  if(huerf.length) h+=`<div class="banner b-warn"><b>Registros de otra rutina en este día</b>
+    Este día tiene ${huerf.length} ejercicio(s) que ya no están en la sesión de hoy porque el programa cambió: <b style="display:inline;text-transform:none;letter-spacing:0;font-size:13.5px;color:var(--tx)">${huerf.map(catNombre).join(', ')}</b>.
+    <br><br>No se borraron: siguen guardados y siguen contando en tu volumen semanal y en el informe. Solo no se dibujan aquí.</div>`;
   h+=controlDia();
   h+= ss.rodilla
     ? `<div class="banner b-acc"><b>Calentamiento</b>3 min de bici suave y directo a la sentadilla española. <b style="display:inline;text-transform:none;letter-spacing:0;font-size:13.5px;color:var(--tx)">Los isométricos SON el calentamiento</b> — calientan la rodilla y son la dosis de tendón al mismo tiempo. No los hagas por separado.</div>`
@@ -980,12 +1018,14 @@ function openStats(){
     if(e.cintura) cintArr.push(e.cintura);
     if(e.steps) stepsArr.push(e.steps);
     if(e.mob) mobDays++;
-    const sk=sesionDe(k), ss=SESSIONS[sk]; if(!ss) continue;
+    // Se cuenta TODO lo registrado ese día, venga del programa de hoy o de uno anterior.
     let any=false;
-    ss.blocks.forEach(b=>b.ex.forEach(x=>{
-      const a=(e.sets||{})[x.id]||[]; const n=a.filter(s=>s&&s.d).length; if(n)any=true;
-      Object.keys(x.mg||{}).forEach(g=>{ vol[g]=(vol[g]||0)+n*x.mg[g]; });
-    }));
+    Object.keys(e.sets||{}).forEach(function(id){
+      const n=seriesHechas(e.sets[id]); if(!n) return;
+      any=true;
+      const mg=catMg(id);
+      Object.keys(mg).forEach(g=>{ if(g in vol) vol[g]+=n*mg[g]; });
+    });
     if(any) sessDone++;
   }
   let rows='';
@@ -1020,7 +1060,7 @@ function openHist(){
   let rows='';
   ks.forEach(k=>{
     const e=S.log[k], dd=parseD(k), sk=sesionDe(k);
-    const n=Object.values(e.sets||{}).reduce((a,arr)=>a+arr.filter(s=>s&&s.d).length,0);
+    const n=Object.values(e.sets||{}).reduce((a,arr)=>a+seriesHechas(arr),0);
     if(!n && !e.bw && !e.bf && !e.cintura && !e.steps && !e.mob) return;
     rows+=`<tr><td>${DAYNAME[dd.getDay()]} ${dd.getDate()}/${dd.getMonth()+1}<div class="tiny">${DAYSHORT[sk]}</div></td>
       <td class="n">${esc(n||'—')}<div class="tiny" style="font-weight:400">series</div></td>
@@ -1121,13 +1161,8 @@ function exportData(){
    Genera un resumen en Markdown que se guarda junto al JSON en Drive.
    Sirve para pegárselo a Claude y pedir ajustes con datos, no de memoria. */
 
-function nombreEjercicio_(id){
-  for(const sk in SESSIONS)
-    for(const b of SESSIONS[sk].blocks)
-      for(const x of b.ex) if(x.id===id) return x.name;
-  return id;
-}
-function seriesEfectivas_(arr){ return (arr||[]).filter(x=>x&&x.d).length; }
+function nombreEjercicio_(id){ return catNombre(id) + (CATALOGO[id]&&CATALOGO[id].actual?'':' *(fuera del programa actual)*'); }
+function seriesEfectivas_(arr){ return seriesHechas(arr); }
 function cargaKg_(x){ return (typeof x.w==='number') ? aKg(x.w, x.u||'lb') : null; }
 function mejorSerie_(arr){
   let mejor=null;
@@ -1155,6 +1190,15 @@ function informe(){
   L.push('- Fase de saltos e intervalos: **'+phaseFor(hoy)+'**');
   L.push('- Unidad de carga en uso: **'+unidad()+'** (en este informe todo va normalizado a kg para poder comparar)');
   L.push('- Días con registro: **'+conDatos.length+'**');
+  const retirados=[];
+  conDatos.forEach(k=>Object.keys(S.log[k].sets||{}).forEach(id=>{
+    if(seriesHechas(S.log[k].sets[id]) && CATALOGO[id] && !CATALOGO[id].actual && retirados.indexOf(id)<0) retirados.push(id);
+  }));
+  if(retirados.length){
+    L.push('');
+    L.push('> **Nota:** el programa cambió durante este periodo. Estos ejercicios ya no están en la rutina actual pero sí se hicieron, y su volumen sigue contado: '
+           + retirados.map(catNombre).join(', ') + '.');
+  }
   L.push('');
 
   /* ---- composición corporal ---- */
@@ -1182,15 +1226,14 @@ function informe(){
     if(e.mob) S_.mob++;
     if(e.steps) S_.pasos.push(e.steps);
     if(e.bw) S_.peso.push(e.bw);
-    const sk=sesionDe(k), ss=SESSIONS[sk];
-    if(ss){
-      let algo=false;
-      ss.blocks.forEach(b=>b.ex.forEach(x=>{
-        const n=seriesEfectivas_((e.sets||{})[x.id]); if(n) algo=true;
-        Object.keys(x.mg||{}).forEach(g=>{ S_.vol[g]=(S_.vol[g]||0)+n*x.mg[g]; });
-      }));
-      if(algo) S_.sesiones++;
-    }
+    let algo=false;
+    Object.keys(e.sets||{}).forEach(function(id){
+      const n=seriesEfectivas_(e.sets[id]); if(!n) return;
+      algo=true;
+      const mg=catMg(id);
+      Object.keys(mg).forEach(g=>{ if(g in MG) S_.vol[g]=(S_.vol[g]||0)+n*mg[g]; });
+    });
+    if(algo) S_.sesiones++;
   });
   const wks=Object.keys(semanas).sort().slice(-12);
 
@@ -1358,8 +1401,9 @@ function saneaLog_(log){
     });
     const ses = (typeof e.ses==='string' && /^[a-z0-9]{1,12}$/.test(e.ses)
                  && (SESSIONS[e.ses] || ['cardio','caminata','descanso'].indexOf(e.ses)>=0)) ? e.ses : null;
+    const prog = (typeof e.prog==='string' && /^[a-zA-Z0-9]{1,12}$/.test(e.prog)) ? e.prog : null;
     out[k]={ sets, knee:num_(e.knee), notes:txt_(e.notes,3000), bw:num_(e.bw), bf:num_(e.bf),
-             cintura:num_(e.cintura), steps:num_(e.steps), mob:(e.mob===true), ses:ses,
+             cintura:num_(e.cintura), steps:num_(e.steps), mob:(e.mob===true), ses:ses, prog:prog,
              _ts:num_(e._ts)||0 };
   });
   return out;
