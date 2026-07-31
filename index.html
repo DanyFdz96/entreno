@@ -523,7 +523,7 @@ function renderStrength(key,ss){
   if(ss.leg){
     const kn=e.knee;
     h+=`<div class="banner ${kn===null?'b-warn':(kn<=3?'b-ok':'b-bad')}" onclick="openKnee()" style="cursor:pointer">
-      <b>Chequeo de rodilla</b>${kn===null?'Registra cómo está la rodilla derecha ANTES de entrenar. Toca aquí.':'Hoy: '+kn+'/10. '+kneeAdvice(kn)}</div>`;
+      <b>Dolor de rodilla</b>${kn===null?'Registra cuánto te duele la rodilla derecha ANTES de entrenar. 0 = nada. Toca aquí.':'Hoy: '+kn+'/10 — '+kneeDesc(kn)+' '+kneeAdvice(kn)}</div>`;
     h+=`<div class="banner b-pur"><b>Fase de impacto ${ph} · semanas ${PHASES[ph].w}</b>${PHASES[ph].jump}<br><b style="display:inline;text-transform:none;letter-spacing:0;font-size:13.5px;color:var(--tx)">Dosis: ${PHASES[ph].jumpDose}</b></div>`;
   }
 
@@ -633,6 +633,16 @@ function camposCuerpo(e){
 function setUnidad(u){ S.settings.unidad=u; stampCfg(); save(); render();
   toast(u==='lb'?'Cargas en libras. Las series ya guardadas conservan su unidad original.'
                :'Cargas en kilos. Las series ya guardadas conservan su unidad original.'); }
+
+function kneeDesc(k){
+  k=+k;
+  if(k===0) return 'Nada. No la siento.';
+  if(k<=3)  return 'Molestia leve. La noto pero no me limita.';
+  if(k<=5)  return 'Molesta. Me condiciona algunos movimientos.';
+  if(k<=7)  return 'Duele. Me limita al entrenar.';
+  return 'Dolor fuerte. Me limita también fuera del gym.';
+}
+window.kneeDesc=kneeDesc;
 
 function kneeAdvice(k){
   if(k<=3) return 'Hasta 3/10 durante el ejercicio y que se calme en 24 h = sigue normal.';
@@ -855,11 +865,13 @@ function showAlert(k){ const a=ALERTS[k]; openSheet(`<h3>${a.t}</h3>${a.h}<butto
 
 function openKnee(){
   const e=entry(viewDate), v=e.knee??0;
-  openSheet(`<h3>Rodilla derecha</h3>
-  <div class="tiny" style="margin-bottom:10px">Antes de entrenar. Sé honesto — este dato decide la carga de hoy.</div>
+  openSheet(`<h3>¿Cuánto te DUELE la rodilla?</h3>
+  <div class="tiny" style="margin-bottom:10px">Ahorita, antes de cargar. <b>Entre más alto el número, más dolor.</b> Sé honesto: este dato decide la carga de hoy.</div>
   <div style="text-align:center;font-size:46px;font-weight:800" id="kv">${esc(v)}</div>
-  <input type="range" min="0" max="10" value="${esc(v)}" oninput="document.getElementById('kv').textContent=this.value;document.getElementById('kadv').textContent=window.kneeAdvice(+this.value)" id="ks">
-  <div class="tiny" style="display:flex;justify-content:space-between"><span>0 · nada</span><span>10 · fuerte</span></div>
+  <div class="tiny" style="text-align:center;margin-top:-4px" id="kdesc">${kneeDesc(v)}</div>
+  <input type="range" min="0" max="10" value="${esc(v)}" oninput="document.getElementById('kv').textContent=this.value;document.getElementById('kdesc').textContent=window.kneeDesc(+this.value);document.getElementById('kadv').textContent=window.kneeAdvice(+this.value)" id="ks">
+  <div class="tiny" style="display:flex;justify-content:space-between"><span>0 · no la siento</span><span>10 · dolor fuerte</span></div>
+  <div class="banner b-acc" style="margin-top:12px"><b>Por qué se registra en la mañana</b>Como entrenas temprano, este número <b style="display:inline;text-transform:none;letter-spacing:0;font-size:13.5px;color:var(--tx)">es la respuesta a 24 h</b> de tu última sesión de pierna — la señal que de verdad importa en una tendinopatía. Si amaneces peor que el día anterior, te pasaste de carga aunque durante el ejercicio no te doliera.</div>
   <div class="banner b-warn" style="margin-top:14px"><b>Qué hacer</b><span id="kadv">${kneeAdvice(v)}</span></div>
   <button class="btn" onclick="saveKnee()">Guardar</button>`);
 }
@@ -1030,7 +1042,7 @@ function openRef(){
     <p class="note">RIR 1–3 en la mayoría de las series. RIR 0–1 en la última de cada ejercicio.</p>
     <p class="note">Cuando llegues al tope del rango de reps en todas las series, sube el peso 2.5–5%.</p>
     <p class="note hot">Descarga cada 6–8 semanas: misma carga, mitad de series, una semana. En déficit no es opcional.</p>
-    <p class="note hot">Rodilla: hasta 3/10 durante el ejercicio y que se calme en 24 h = sigue. Más = baja carga, no suspendas.</p>
+    <p class="note hot">Rodilla: la escala es de <b>dolor</b> — 0 es que no la sientes, 10 es dolor fuerte. Hasta 3/10 durante el ejercicio y que se calme en 24 h = sigue normal. Más = baja carga, no suspendas.</p>
     <p class="note">Fases de saltos e intervalos avanzan solas cada 4 semanas, pero solo subes de fase de saltos si llevas 2 semanas sin molestia.</p>
   </div>
   <div class="sec-t">Cuando la semana no sale como estaba</div>
