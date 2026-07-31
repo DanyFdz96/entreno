@@ -402,13 +402,16 @@ const MOBILITY = [
 
 const PHASES = {
   1:{w:'1–4', jump:'Cuerda de saltar — saltos bajos, aterrizaje suave sobre metatarso',
-     jumpDose:'3 × 45 s (descanso 60 s)',
+     jumpSets:3, jumpDose:'3 × 45 s de cuerda (descanso 60 s)',
+     jumpFilas:['Cuerda 45 s','Cuerda 45 s','Cuerda 45 s'],
      int:{rounds:8,work:30,rest:90,name:'8 × (30 s fuerte / 90 s suave)'}},
   2:{w:'5–8', jump:'Cuerda 3 × 60 s + saltos verticales con contramovimiento 2 × 15',
-     jumpDose:'Cuerda 3 × 60 s + 2 × 15 saltos',
+     jumpSets:5, jumpDose:'Cuerda 3 × 60 s + 2 × 15 saltos verticales',
+     jumpFilas:['Cuerda 60 s','Cuerda 60 s','Cuerda 60 s','15 saltos verticales','15 saltos verticales'],
      int:{rounds:10,work:60,rest:60,name:'10 × (1 min fuerte / 1 min suave)'}},
   3:{w:'9+', jump:'Saltos verticales + laterales/multidireccionales — ~50–60 contactos',
-     jumpDose:'3 × 15–20 saltos (descanso 60–90 s)',
+     jumpSets:3, jumpDose:'3 × 15–20 saltos (descanso 60–90 s)',
+     jumpFilas:['15–20 verticales','15–20 laterales','15–20 multidireccionales'],
      int:{rounds:4,work:240,rest:180,name:'4 × 4 min al 85–90% FC máx / 3 min suave — protocolo noruego'}}
 };
 
@@ -497,10 +500,13 @@ function render(){
 
 function go(k){ viewDate=k; render(); window.scrollTo(0,0); }
 
+/* Los saltos cambian de número de series según la fase; el resto es fijo. */
+function nSeries(x, ph){ return x.jump ? (PHASES[ph].jumpSets||x.sets) : x.sets; }
+
 function renderStrength(key,ss){
   const e=entry(viewDate), ph=phaseFor(viewDate);
   let total=0,doneN=0;
-  ss.blocks.forEach(b=>b.ex.forEach(x=>{total+=x.sets; const a=e.sets[x.id]||[]; doneN+=a.filter(s=>s&&s.d).length;}));
+  ss.blocks.forEach(b=>b.ex.forEach(x=>{total+=nSeries(x,ph); const a=e.sets[x.id]||[]; doneN+=a.filter(s=>s&&s.d).length;}));
   const pct=total?Math.round(doneN/total*100):0;
 
   let h=`<div class="card">
@@ -654,8 +660,9 @@ function renderEx(x,e,rest,ph){
   const arr=e.sets[x.id]||[];
   const allDone = arr.length>=x.sets && arr.slice(0,x.sets).every(s=>s&&s.d);
   const prev=prevFor(x.id);
-  let target = x.target;
-  if(x.jump) target = PHASES[ph].jumpDose;
+  const nS = nSeries(x, ph);
+  // En los saltos la dosis YA trae el número de series; no lo repitas.
+  const linea = x.jump ? PHASES[ph].jumpDose : (x.sets + ' × ' + x.target);
 
   let bd='';
   (x.badges||[]).forEach(b=>bd+=`<span class="bdg ${b[0]}">${b[1]}</span>`);
@@ -666,12 +673,12 @@ function renderEx(x,e,rest,ph){
     notes+=`<p class="note ${hot?'hot':''}">${esc(hot?n.slice(4):n)}</p>`;
   });
 
-  let rows=`<div class="shead"><div></div><div>${x.unit==='seg'?'Seg / nivel':'Peso ('+unidad()+')'}</div><div>${x.unit==='seg'?'—':'Reps'}</div><div>OK</div></div>`;
-  for(let i=0;i<x.sets;i++){
+  let rows=`<div class="shead"><div></div><div>${x.jump?'Qué toca':(x.unit==='seg'?'Seg / nivel':'Peso ('+unidad()+')')}</div><div>${x.unit==='seg'?'—':'Reps'}</div><div>OK</div></div>`;
+  for(let i=0;i<nS;i++){
     const s=arr[i]||{};
     rows+=`<div class="srow">
       <div class="sn">${i+1}</div>
-      <input type="${x.unit==='seg'?'text':'number'}" step="0.5" inputmode="${x.unit==='seg'?'text':'decimal'}" placeholder="${prev&&prev[i]?esc(String(prev[i].w??'')):'—'}" value="${esc(String(s.w??''))}" oninput="setSet('${x.id}',${i},'w',this.value)">
+      <input type="${x.unit==='seg'?'text':'number'}" step="0.5" inputmode="${x.unit==='seg'?'text':'decimal'}" placeholder="${x.jump?esc((PHASES[ph].jumpFilas||[])[i]||''):(prev&&prev[i]?esc(String(prev[i].w??'')):'—')}" value="${esc(String(s.w??''))}" oninput="setSet('${x.id}',${i},'w',this.value)">
       <input type="number" inputmode="numeric" placeholder="${prev&&prev[i]?esc(String(prev[i].r??'')):'—'}" value="${esc(String(s.r??''))}" oninput="setSet('${x.id}',${i},'r',this.value)" ${x.unit==='seg'?'disabled style="opacity:.3"':''}>
       <div class="sdone ${s.d?'on':''}" onclick="toggleSet('${x.id}',${i},${rest})">✓</div>
     </div>`;
@@ -681,7 +688,7 @@ function renderEx(x,e,rest,ph){
     <div class="ex-h" onclick="toggleOpen('${x.id}')">
       <div class="ex-n">
         <div class="nm">${esc(x.name)}</div>
-        <div class="pres">${x.sets} × ${esc(target)}</div>
+        <div class="pres">${esc(linea)}</div>
         ${prev?`<div class="prev">Última vez: ${prevTxt(prev)}</div>`:''}
         ${bd?`<div class="badges">${bd}</div>`:''}
       </div>
