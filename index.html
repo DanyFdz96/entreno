@@ -52,6 +52,8 @@ header{position:sticky;top:0;z-index:50;background:rgba(13,17,23,.93);backdrop-f
 .dchip.on{background:var(--acc);border-color:var(--acc);color:#04121f;font-weight:700}
 .dchip.on .dt{opacity:.85}
 .dchip.today:not(.on){border-color:var(--acc);color:var(--acc)}
+.dchip.movido:not(.on){border-style:dashed;border-color:var(--pur)}
+.dchip.movido:not(.on) .dt{color:var(--pur)}
 
 /* generic */
 .card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px;margin:11px 0}
@@ -421,7 +423,7 @@ let viewDate = todayKey();
 
 function load(){
   try{const r=localStorage.getItem(LS); if(r) return JSON.parse(r);}catch(e){}
-  return {settings:{start:todayKey(),phaseOverride:null,kneeClearWeeks:0},log:{},seen:{}};
+  return {settings:{start:todayKey(),phaseOverride:null,kneeClearWeeks:0,unidad:'lb'},log:{},seen:{}};
 }
 function save(){ try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){alert('No pude guardar. ¿Estás en modo privado?');} queuePush(); }
 function saveLocal(){ try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){} }
@@ -430,7 +432,26 @@ function stampCfg(){ S.settings._ts=Date.now(); }
 function todayKey(){const d=new Date();return ymd(d);}
 function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function parseD(k){const p=k.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
-function entry(k){ if(!S.log[k]) S.log[k]={sets:{},knee:null,notes:'',bw:null,steps:null,mob:false}; return S.log[k]; }
+function entry(k){ if(!S.log[k]) S.log[k]={sets:{},knee:null,notes:'',bw:null,bf:null,cintura:null,steps:null,mob:false,ses:null}; return S.log[k]; }
+
+/* ---------- unidades de peso ----------
+   Cada serie guarda con qué unidad se registró. Así, si un día entrenas en un
+   gym en libras y otro en kilos, el historial nunca miente. */
+const LB_A_KG = 0.45359237;
+function unidad(){ return S.settings.unidad==='kg' ? 'kg' : 'lb'; }
+function aKg(w,u){ return (u||'lb')==='kg' ? w : w*LB_A_KG; }
+function conv(w, de, a){ if(typeof w!=='number' || de===a) return w; return de==='lb' ? w*LB_A_KG : w/LB_A_KG; }
+function redondea(n){ return Math.round(n*10)/10; }
+
+/* ---------- qué sesión toca un día ----------
+   Por defecto la del calendario, pero se puede cambiar día por día
+   cuando el trabajo se atraviesa. */
+function sesionDe(k){
+  const e=S.log[k];
+  if(e && e.ses && (SESSIONS[e.ses] || ['cardio','caminata','descanso'].indexOf(e.ses)>=0)) return e.ses;
+  return SCHEDULE[parseD(k).getDay()];
+}
+function esProgramado(k){ const e=S.log[k]; return !(e && e.ses); }
 
 function weekNum(k){
   const st=parseD(S.settings.start), d=parseD(k);
@@ -444,7 +465,7 @@ function phaseFor(k){
 
 /* ============================================================ RENDER */
 function render(){
-  const d=parseD(viewDate), dow=d.getDay(), key=SCHEDULE[dow], ss=SESSIONS[key];
+  const d=parseD(viewDate), dow=d.getDay(), key=sesionDe(viewDate), ss=SESSIONS[key];
   const isToday = viewDate===todayKey();
 
   document.getElementById('ttl').textContent =
@@ -458,8 +479,8 @@ function render(){
   let dh='';
   for(let i=0;i<7;i++){
     const dd=new Date(mon); dd.setDate(mon.getDate()+i);
-    const k=ymd(dd), sk=SCHEDULE[dd.getDay()];
-    dh+=`<div class="dchip ${k===viewDate?'on':''} ${k===todayKey()?'today':''}" onclick="go('${k}')">
+    const k=ymd(dd), sk=sesionDe(k);
+    dh+=`<div class="dchip ${k===viewDate?'on':''} ${k===todayKey()?'today':''} ${esProgramado(k)?'':'movido'}" onclick="go('${k}')">
       <div class="dn">${DAYNAME[dd.getDay()]}</div><div class="dt">${DAYSHORT[sk]}</div></div>`;
   }
   document.getElementById('days').innerHTML=dh;
@@ -489,8 +510,14 @@ function renderStrength(key,ss){
     </div>
     <div class="pbar"><i style="width:${pct}%"></i></div>
     <div class="tiny" style="margin-top:7px">${doneN} de ${total} series · RIR 1–3 en casi todo, RIR 0–1 en la última de cada ejercicio</div>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:11px">
+      <span class="tiny" style="flex:1">Unidad de las cargas de hoy</span>
+      <button class="iconbtn" style="${unidad()==='lb'?'background:var(--acc);color:#04121f;border-color:var(--acc);font-weight:700':''}" onclick="setUnidad('lb')">lb</button>
+      <button class="iconbtn" style="${unidad()==='kg'?'background:var(--acc);color:#04121f;border-color:var(--acc);font-weight:700':''}" onclick="setUnidad('kg')">kg</button>
+    </div>
   </div>`;
 
+  h+=controlDia();
   h+=`<div class="banner b-acc"><b>Calentamiento</b>3 min bici o caminadora suave · 2 min de movilidad específica (torácica en torso, cadera y tobillo en pierna) · 1–2 series de aproximación ligeras del primer ejercicio.</div>`;
 
   if(ss.leg){
@@ -511,12 +538,101 @@ function renderStrength(key,ss){
 
   h+=`<div class="sec-t">Notas de hoy</div>
   <div class="card"><div class="field"><textarea rows="3" placeholder="Cómo te sentiste, molestias, ajustes…" oninput="setNote(this.value)">${esc(e.notes||'')}</textarea></div>
-  <div class="row2">
-    <div class="field"><label>Peso corporal (kg)</label><input type="number" step="0.1" inputmode="decimal" value="${esc(e.bw??'')}" oninput="setF('bw',this.value)"></div>
-    <div class="field"><label>Pasos del día</label><input type="number" inputmode="numeric" value="${esc(e.steps??'')}" oninput="setF('steps',this.value)"></div>
-  </div></div>`;
+  ${camposCuerpo(e)}</div>`;
   return h;
 }
+
+/* Barra para mover la sesión del día cuando la vida se atraviesa. */
+function controlDia(){
+  const movido=!esProgramado(viewDate);
+  return `<div class="row2" style="margin:11px 0">
+    <button class="btn ghost sm" style="margin:0" onclick="openCambiar()">${movido?'Sesión cambiada &#9998;':'Cambiar sesión de hoy'}</button>
+    <button class="btn ghost sm" style="margin:0" onclick="openRecorrer()">Recorrer un día</button>
+  </div>`;
+}
+
+const TODAS=[['pierna1','Pierna 1'],['torso1','Torso 1'],['cardio','Intervalos + movilidad'],
+             ['torso2','Torso 2'],['pierna2','Pierna 2'],['caminata','Caminata larga'],['descanso','Descanso']];
+
+function openCambiar(){
+  const act=sesionDe(viewDate), d=parseD(viewDate);
+  let b='';
+  TODAS.forEach(function(par){
+    const k=par[0], n=par[1];
+    b+=`<button class="btn ${k===act?'':'ghost'} sm" onclick="ponSesion('${k}')">${n}${k===SCHEDULE[d.getDay()]?' · programada':''}</button>`;
+  });
+  openSheet(`<h3>¿Qué entreno hoy?</h3>
+  <div class="tiny" style="margin-bottom:12px">${DAYNAME[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}. Cambia solo este día; el resto de la semana no se toca.</div>
+  ${b}
+  ${esProgramado(viewDate)?'':'<button class="btn ghost sm" onclick="ponSesion(null)">Volver a lo programado</button>'}
+  <div class="banner b-warn" style="margin-top:14px"><b>Ojo con dos días de pierna seguidos</b>Si mueves una sesión de pierna y te queda pegada a la otra, tus piernas llegan cansadas a la segunda y desperdicias el estímulo. Si puedes, mete el torso o el cardio en medio.</div>
+  <button class="btn ghost" onclick="closeModal()">Cerrar</button>`);
+}
+function ponSesion(k){
+  const e=entry(viewDate);
+  e.ses = (k && k!==SCHEDULE[parseD(viewDate).getDay()]) ? k : null;
+  stamp(); save(); closeModal(); render();
+}
+
+/* Recorre la sesión de hoy y las que faltan de la semana un día hacia adelante. */
+function planRecorrido(){
+  const d=parseD(viewDate), dow=d.getDay();
+  if(dow===0) return null;                                  // domingo no recorre
+  const dias=[]; const lunes=new Date(d); lunes.setDate(d.getDate()-((dow+6)%7));
+  for(let i=0;i<6;i++){ const x=new Date(lunes); x.setDate(lunes.getDate()+i); dias.push(ymd(x)); }
+  const desde=dias.indexOf(viewDate); if(desde<0) return null;
+  const antes=dias.slice(desde).map(function(k){ return {k:k, ses:sesionDe(k)}; });
+  const nuevos=[];
+  for(let i=desde;i<dias.length;i++){
+    nuevos.push({k:dias[i], ses: i===desde ? 'descanso' : sesionDe(dias[i-1])});
+  }
+  const ultima=sesionDe(dias[dias.length-1]);
+  return {antes:antes, nuevos:nuevos, cae:(ultima==='descanso'||ultima==='caminata')?null:ultima};
+}
+function openRecorrer(){
+  const p=planRecorrido();
+  if(!p){ toast('El domingo no hay nada que recorrer.'); return; }
+  let tabla='';
+  p.nuevos.forEach(function(n,i){
+    const dd=parseD(n.k);
+    tabla+=`<div class="kv"><span>${DAYNAME[dd.getDay()]} ${dd.getDate()}/${dd.getMonth()+1}</span>
+      <span>${DAYSHORT[p.antes[i].ses]} &rarr; <b style="color:var(--acc)">${DAYSHORT[n.ses]}</b></span></div>`;
+  });
+  openSheet(`<h3>Recorrer un día</h3>
+  <div class="tiny" style="margin-bottom:12px">Hoy pasa a descanso y todo lo que faltaba de la semana se mueve un día. El sábado absorbe.</div>
+  <div class="card">${tabla}</div>
+  ${p.cae?`<div class="banner b-warn"><b>Se cae del calendario</b>Con este recorrido, <b style="display:inline;text-transform:none;letter-spacing:0;font-size:13.5px;color:var(--tx)">${DAYSHORT[p.cae]}</b> ya no cabe en la semana. Una vez no es grave, pero si pasa seguido estás perdiendo volumen — revisa el resumen semanal.</div>`
+        :`<div class="banner b-ok"><b>Cabe completo</b>No se pierde ninguna sesión de fuerza con este recorrido.</div>`}
+  <button class="btn" onclick="aplicarRecorrido()">Recorrer</button>
+  <button class="btn ghost" onclick="closeModal()">Cancelar</button>`);
+}
+function aplicarRecorrido(){
+  const p=planRecorrido(); if(!p) return;
+  p.nuevos.forEach(function(n){
+    const e=entry(n.k);
+    e.ses = (n.ses===SCHEDULE[parseD(n.k).getDay()]) ? null : n.ses;
+    e._ts=Date.now();
+  });
+  save(); closeModal(); render();
+  toast('Semana recorrida un día.');
+}
+
+/* Peso corporal SIEMPRE en kg. La báscula no cambia de gym. */
+function camposCuerpo(e){
+  return `<div class="row2">
+    <div class="field"><label>Peso corporal (kg)</label><input type="number" step="0.1" inputmode="decimal" value="${esc(e.bw??'')}" oninput="setF('bw',this.value)"></div>
+    <div class="field"><label>% de grasa (báscula)</label><input type="number" step="0.1" inputmode="decimal" value="${esc(e.bf??'')}" oninput="setF('bf',this.value)"></div>
+  </div>
+  <div class="row2">
+    <div class="field"><label>Cintura (cm)</label><input type="number" step="0.1" inputmode="decimal" value="${esc(e.cintura??'')}" oninput="setF('cintura',this.value)"></div>
+    <div class="field"><label>Pasos del día</label><input type="number" inputmode="numeric" value="${esc(e.steps??'')}" oninput="setF('steps',this.value)"></div>
+  </div>
+  <div class="tiny">Peso y grasa: en ayunas, después del baño, mismas condiciones siempre. Cintura: a la altura del ombligo, sin meter la panza, al final de una exhalación normal.</div>`;
+}
+
+function setUnidad(u){ S.settings.unidad=u; stampCfg(); save(); render();
+  toast(u==='lb'?'Cargas en libras. Las series ya guardadas conservan su unidad original.'
+               :'Cargas en kilos. Las series ya guardadas conservan su unidad original.'); }
 
 function kneeAdvice(k){
   if(k<=3) return 'Hasta 3/10 durante el ejercicio y que se calme en 24 h = sigue normal.';
@@ -540,7 +656,7 @@ function renderEx(x,e,rest,ph){
     notes+=`<p class="note ${hot?'hot':''}">${esc(hot?n.slice(4):n)}</p>`;
   });
 
-  let rows=`<div class="shead"><div></div><div>${x.unit==='seg'?'Seg / nivel':'Peso (kg)'}</div><div>${x.unit==='seg'?'—':'Reps'}</div><div>OK</div></div>`;
+  let rows=`<div class="shead"><div></div><div>${x.unit==='seg'?'Seg / nivel':'Peso ('+unidad()+')'}</div><div>${x.unit==='seg'?'—':'Reps'}</div><div>OK</div></div>`;
   for(let i=0;i<x.sets;i++){
     const s=arr[i]||{};
     rows+=`<div class="srow">
@@ -576,7 +692,16 @@ function prevFor(id){
   return S.log[ks[ks.length-1]].sets[id];
 }
 function prevTxt(a){
-  return esc(a.filter(s=>s&&(s.w||s.r)).map(s=>(s.w||'—')+(s.r?'×'+s.r:'')).join(' · '));
+  const uAct=unidad();
+  return esc(a.filter(s=>s&&(s.w||s.r)).map(s=>{
+    let t;
+    if(typeof s.w==='number'){
+      const uSet=s.u||'lb';                       // lo registrado antes de tener unidades fue en libras
+      t = uSet===uAct ? redondea(s.w)+' '+uAct
+                      : '≈'+redondea(conv(s.w,uSet,uAct))+' '+uAct;
+    } else t = (s.w||'—');
+    return t+(s.r?' × '+s.r:'');
+  }).join(' · '));
 }
 
 function renderCardio(){
@@ -600,10 +725,7 @@ function renderCardio(){
   <button class="btn ghost" onclick="openMob()">Abrir rutina de movilidad</button>
   <div class="sec-t">Registro</div>
   <div class="card">
-    <div class="row2">
-      <div class="field"><label>Peso corporal (kg)</label><input type="number" step="0.1" inputmode="decimal" value="${esc(e.bw??'')}" oninput="setF('bw',this.value)"></div>
-      <div class="field"><label>Pasos</label><input type="number" inputmode="numeric" value="${esc(e.steps??'')}" oninput="setF('steps',this.value)"></div>
-    </div>
+    ${camposCuerpo(e)}
     <div class="field"><textarea rows="2" placeholder="Cómo se sintieron los intervalos…" oninput="setNote(this.value)">${esc(e.notes||'')}</textarea></div>
   </div>`;
 }
@@ -633,10 +755,7 @@ function renderRest(){
   <div class="banner b-acc"><b>Lo único de hoy</b>Los 9 minutos de movilidad. La frecuencia importa más que la duración de la sesión — 9 min diarios superan a una hora semanal.</div>
   <button class="btn" onclick="openMob()">Rutina de movilidad (9 min)</button>
   <div class="card" style="margin-top:14px">
-    <div class="row2">
-      <div class="field"><label>Peso corporal (kg)</label><input type="number" step="0.1" inputmode="decimal" value="${esc(e.bw??'')}" oninput="setF('bw',this.value)"></div>
-      <div class="field"><label>Pasos</label><input type="number" inputmode="numeric" value="${esc(e.steps??'')}" oninput="setF('steps',this.value)"></div>
-    </div>
+    ${camposCuerpo(e)}
   </div>`;
 }
 
@@ -645,7 +764,9 @@ function toggleOpen(id){ document.getElementById('ex-'+id).classList.toggle('ope
 function setSet(exid,i,f,v){
   const e=entry(viewDate); if(!e.sets[exid]) e.sets[exid]=[];
   if(!e.sets[exid][i]) e.sets[exid][i]={};
-  e.sets[exid][i][f]= v===''?null:(f==='w'&&isNaN(+v)?v:(+v||v)); stamp(); save();
+  e.sets[exid][i][f]= v===''?null:(f==='w'&&isNaN(+v)?v:(+v||v));
+  if(f==='w' && typeof e.sets[exid][i].w==='number') e.sets[exid][i].u=unidad();
+  stamp(); save();
 }
 function toggleSet(exid,i,rest){
   const e=entry(viewDate); if(!e.sets[exid]) e.sets[exid]=[];
@@ -817,6 +938,7 @@ function openMenu(){
   <button class="btn ghost" onclick="openSync()">Sincronizar con Google Drive</button>
   <button class="btn ghost" onclick="openStats()">Resumen semanal y volumen</button>
   <button class="btn ghost" onclick="openHist()">Historial y peso</button>
+  <button class="btn ghost" onclick="copiarInforme()">Copiar informe para Claude</button>
   <button class="btn ghost" onclick="openRef()">Referencia rápida del programa</button>
   <button class="btn ghost" onclick="openCfg()">Ajustes (fecha de inicio, fase)</button>
   <button class="btn ghost" onclick="exportData()">Exportar mis datos</button>
@@ -827,14 +949,16 @@ function openStats(){
   // volumen de la semana visible
   const d=parseD(viewDate), mon=new Date(d); mon.setDate(d.getDate()-((d.getDay()+6)%7));
   const vol={}; Object.keys(MG).forEach(k=>vol[k]=0);
-  let bwArr=[], stepsArr=[], mobDays=0, sessDone=0;
+  let bwArr=[], stepsArr=[], bfArr=[], cintArr=[], mobDays=0, sessDone=0;
   for(let i=0;i<7;i++){
     const dd=new Date(mon); dd.setDate(mon.getDate()+i); const k=ymd(dd);
     const e=S.log[k]; if(!e) continue;
     if(e.bw) bwArr.push(e.bw);
+    if(e.bf) bfArr.push(e.bf);
+    if(e.cintura) cintArr.push(e.cintura);
     if(e.steps) stepsArr.push(e.steps);
     if(e.mob) mobDays++;
-    const sk=SCHEDULE[dd.getDay()], ss=SESSIONS[sk]; if(!ss) continue;
+    const sk=sesionDe(k), ss=SESSIONS[sk]; if(!ss) continue;
     let any=false;
     ss.blocks.forEach(b=>b.ex.forEach(x=>{
       const a=(e.sets||{})[x.id]||[]; const n=a.filter(s=>s&&s.d).length; if(n)any=true;
@@ -848,14 +972,19 @@ function openStats(){
     const col = v>=t?'var(--ok)':(v>=t*.7?'var(--warn)':'var(--bad)');
     rows+=`<tr><td>${MG[g]}<div class="bar"><i style="width:${pct}%;background:${col}"></i></div></td><td class="n">${v} / ${t}</td></tr>`;
   });
-  const avgBw = bwArr.length? (bwArr.reduce((a,b)=>a+b,0)/bwArr.length).toFixed(1):'—';
-  const avgSt = stepsArr.length? Math.round(stepsArr.reduce((a,b)=>a+b,0)/stepsArr.length):'—';
+  const prom = a => a.length? (a.reduce((x,y)=>x+y,0)/a.length) : null;
+  const avgBw = prom(bwArr)!==null? prom(bwArr).toFixed(1):'—';
+  const avgBf = prom(bfArr)!==null? prom(bfArr).toFixed(1):'—';
+  const avgCi = prom(cintArr)!==null? prom(cintArr).toFixed(1):'—';
+  const avgSt = prom(stepsArr)!==null? Math.round(prom(stepsArr)):'—';
   openSheet(`<h3>Semana ${weekNum(viewDate)}</h3>
   <div class="tiny" style="margin-bottom:12px">Del ${mon.getDate()}/${mon.getMonth()+1} · Fase ${phaseFor(viewDate)}</div>
   <div class="card">
     <div class="kv"><span>Sesiones de fuerza</span><span>${sessDone} / 4</span></div>
     <div class="kv"><span>Movilidad</span><span>${mobDays} / 7 días</span></div>
     <div class="kv"><span>Peso promedio</span><span>${avgBw} kg</span></div>
+    <div class="kv"><span>% grasa promedio</span><span>${avgBf}</span></div>
+    <div class="kv"><span>Cintura promedio</span><span>${avgCi} cm</span></div>
     <div class="kv"><span>Pasos promedio</span><span>${avgSt}${avgSt!=='—'&&avgSt<7000?' ⚠':''}</span></div>
   </div>
   <div class="sec-t">Series por grupo muscular</div>
@@ -868,16 +997,17 @@ function openHist(){
   const ks=Object.keys(S.log).sort().reverse().slice(0,45);
   let rows='';
   ks.forEach(k=>{
-    const e=S.log[k], dd=parseD(k), sk=SCHEDULE[dd.getDay()];
+    const e=S.log[k], dd=parseD(k), sk=sesionDe(k);
     const n=Object.values(e.sets||{}).reduce((a,arr)=>a+arr.filter(s=>s&&s.d).length,0);
-    if(!n && !e.bw && !e.steps && !e.mob) return;
+    if(!n && !e.bw && !e.bf && !e.cintura && !e.steps && !e.mob) return;
     rows+=`<tr><td>${DAYNAME[dd.getDay()]} ${dd.getDate()}/${dd.getMonth()+1}<div class="tiny">${DAYSHORT[sk]}</div></td>
       <td class="n">${esc(n||'—')}<div class="tiny" style="font-weight:400">series</div></td>
       <td class="n">${esc(e.bw??'—')}<div class="tiny" style="font-weight:400">kg</div></td>
-      <td class="n">${esc(e.steps??'—')}<div class="tiny" style="font-weight:400">pasos</div></td></tr>`;
+      <td class="n">${esc(e.bf??'—')}<div class="tiny" style="font-weight:400">% grasa</div></td>
+      <td class="n">${esc(e.cintura??'—')}<div class="tiny" style="font-weight:400">cintura</div></td></tr>`;
   });
   openSheet(`<h3>Historial</h3>
-  <div class="card"><table><tr><th>Día</th><th style="text-align:right">Vol</th><th style="text-align:right">Peso</th><th style="text-align:right">Pasos</th></tr>${rows||'<tr><td colspan="4" class="tiny">Sin registros todavía.</td></tr>'}</table></div>
+  <div class="card"><table><tr><th>Día</th><th style="text-align:right">Vol</th><th style="text-align:right">Peso</th><th style="text-align:right">Grasa</th><th style="text-align:right">Cintura</th></tr>${rows||'<tr><td colspan="5" class="tiny">Sin registros todavía.</td></tr>'}</table></div>
   <div class="banner b-acc"><b>Cómo leerlo</b>Pésate 3–4 veces por semana en ayunas y mira el <b>promedio semanal</b>, no el dato diario. Vas bien si bajas 0.35–0.45 kg por semana y tus cargas suben o se mantienen. Si el peso baja pero las cargas también, estás perdiendo músculo: sube calorías o baja volumen.</div>
   <button class="btn" onclick="openMenu()">Volver</button>`);
 }
@@ -903,6 +1033,15 @@ function openRef(){
     <p class="note hot">Rodilla: hasta 3/10 durante el ejercicio y que se calme en 24 h = sigue. Más = baja carga, no suspendas.</p>
     <p class="note">Fases de saltos e intervalos avanzan solas cada 4 semanas, pero solo subes de fase de saltos si llevas 2 semanas sin molestia.</p>
   </div>
+  <div class="sec-t">Cuando la semana no sale como estaba</div>
+  <div class="card">
+    <p class="note"><b>Cambiar sesión de hoy:</b> hace solo ese día distinto, sin tocar el resto de la semana. Úsalo si quieres intercambiar dos días entre sí.</p>
+    <p class="note"><b>Recorrer un día:</b> hoy pasa a descanso y todo lo que faltaba se mueve un día. El sábado absorbe.</p>
+    <p class="note hot">Evita que te queden los dos días de pierna pegados. Si al recorrer te pasa, mejor intercambia manualmente y mete el torso o el cardio en medio.</p>
+    <p class="note">Los días movidos salen con borde punteado morado en la barra de arriba.</p>
+    <p class="note hot">Si acabas la semana con menos de 4 sesiones de fuerza dos semanas seguidas, no es mala suerte: el programa no te está cabiendo. Recorta a 3 días fijos antes que seguir fallando 5.</p>
+  </div>
+
   <div class="sec-t">Avisos</div>
   <div class="card">
     <button class="btn ghost sm" onclick="showAlert('tempo')">Tempo 3s — por qué</button>
@@ -926,7 +1065,13 @@ function openCfg(){
       <option value="2" ${S.settings.phaseOverride===2?'selected':''}>Fase 2 — cuerda+saltos, 10×(1/1)</option>
       <option value="3" ${S.settings.phaseOverride===3?'selected':''}>Fase 3 — multidireccional, 4×4 min</option>
     </select></div>
-  <div class="banner b-warn"><b>Regla de la fase de saltos</b>Solo subes de fase si llevas 2 semanas completas sin molestia en la rodilla. Si duele, fuerza la fase anterior aquí.</div>
+  <div class="field"><label>Unidad de las cargas</label>
+    <select onchange="S.settings.unidad=this.value;stampCfg();save();render()">
+      <option value="lb" ${unidad()==='lb'?'selected':''}>Libras (lb) — la mayoría de los gyms</option>
+      <option value="kg" ${unidad()==='kg'?'selected':''}>Kilos (kg)</option>
+    </select></div>
+  <div class="tiny">Cada serie guarda la unidad con la que la registraste, así que cambiar esto no altera tu historial: solo convierte lo que ves.</div>
+  <div class="banner b-warn" style="margin-top:14px"><b>Regla de la fase de saltos</b>Solo subes de fase si llevas 2 semanas completas sin molestia en la rodilla. Si duele, fuerza la fase anterior aquí.</div>
   <button class="btn ghost" onclick="if(confirm('¿Borrar TODO el historial? No se puede deshacer.')){localStorage.removeItem('dany_train_v1');location.reload();}">Borrar todos los datos</button>
   <button class="btn" onclick="openMenu()">Volver</button>`);
 }
@@ -938,6 +1083,186 @@ function exportData(){
   a.download='entrenamiento-dany-'+todayKey()+'.json';
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+
+
+/* ============================================================ INFORME LEGIBLE
+   Genera un resumen en Markdown que se guarda junto al JSON en Drive.
+   Sirve para pegárselo a Claude y pedir ajustes con datos, no de memoria. */
+
+function nombreEjercicio_(id){
+  for(const sk in SESSIONS)
+    for(const b of SESSIONS[sk].blocks)
+      for(const x of b.ex) if(x.id===id) return x.name;
+  return id;
+}
+function seriesEfectivas_(arr){ return (arr||[]).filter(x=>x&&x.d).length; }
+function cargaKg_(x){ return (typeof x.w==='number') ? aKg(x.w, x.u||'lb') : null; }
+function mejorSerie_(arr){
+  let mejor=null;
+  (arr||[]).forEach(x=>{ if(!x||!x.d) return; const kg=cargaKg_(x);
+    if(kg===null||!x.r) return;
+    if(!mejor || kg>mejor.kg) mejor={kg:kg, r:x.r, u:x.u||'lb', w:x.w};
+  });
+  return mejor;
+}
+function lunesDe_(k){ const d=parseD(k); const m=new Date(d); m.setDate(d.getDate()-((d.getDay()+6)%7)); return ymd(m); }
+function f2(n){ return (Math.round(n*10)/10).toFixed(1); }
+
+function informe(){
+  const hoy=todayKey();
+  const dias=Object.keys(S.log).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)).sort();
+  const conDatos=dias.filter(k=>{ const e=S.log[k];
+    return e && (e._ts || Object.keys(e.sets||{}).length || e.bw || e.bf || e.cintura || e.steps); });
+
+  let L=[];
+  L.push('# Registro de entrenamiento — Dany');
+  L.push('');
+  L.push('Generado por la app el '+hoy+'. Programa: 4 días de fuerza + intervalos, déficit calórico, tendinosis del tendón cuadricipital derecho.');
+  L.push('');
+  L.push('- Semana del programa: **'+weekNum(hoy)+'** (inicio '+S.settings.start+')');
+  L.push('- Fase de saltos e intervalos: **'+phaseFor(hoy)+'**');
+  L.push('- Unidad de carga en uso: **'+unidad()+'** (en este informe todo va normalizado a kg para poder comparar)');
+  L.push('- Días con registro: **'+conDatos.length+'**');
+  L.push('');
+
+  /* ---- composición corporal ---- */
+  L.push('## Composición corporal');
+  L.push('');
+  const met=[['bw','Peso (kg)'],['bf','% grasa (báscula)'],['cintura','Cintura (cm)'],['steps','Pasos']];
+  L.push('| Métrica | Primer registro | Último registro | Cambio | Nº de mediciones |');
+  L.push('|---|---|---|---|---|');
+  met.forEach(function(par){
+    const campo=par[0], nom=par[1];
+    const pts=conDatos.filter(k=>typeof S.log[k][campo]==='number').map(k=>({k:k,v:S.log[k][campo]}));
+    if(!pts.length){ L.push('| '+nom+' | — | — | — | 0 |'); return; }
+    const a=pts[0], b=pts[pts.length-1], dif=b.v-a.v;
+    const fmtv = campo==='steps' ? (x=>String(Math.round(x))) : f2;
+    L.push('| '+nom+' | '+fmtv(a.v)+' ('+a.k+') | '+fmtv(b.v)+' ('+b.k+') | '+(dif>=0?'+':'')+fmtv(dif)+' | '+pts.length+' |');
+  });
+  L.push('');
+
+  /* ---- semanas ---- */
+  const semanas={};
+  conDatos.forEach(function(k){
+    const w=lunesDe_(k); if(!semanas[w]) semanas[w]={dias:[],vol:{},sesiones:0,mob:0,pasos:[],peso:[]};
+    const S_=semanas[w], e=S.log[k];
+    S_.dias.push(k);
+    if(e.mob) S_.mob++;
+    if(e.steps) S_.pasos.push(e.steps);
+    if(e.bw) S_.peso.push(e.bw);
+    const sk=sesionDe(k), ss=SESSIONS[sk];
+    if(ss){
+      let algo=false;
+      ss.blocks.forEach(b=>b.ex.forEach(x=>{
+        const n=seriesEfectivas_((e.sets||{})[x.id]); if(n) algo=true;
+        Object.keys(x.mg||{}).forEach(g=>{ S_.vol[g]=(S_.vol[g]||0)+n*x.mg[g]; });
+      }));
+      if(algo) S_.sesiones++;
+    }
+  });
+  const wks=Object.keys(semanas).sort().slice(-12);
+
+  L.push('## Volumen semanal por grupo muscular (series efectivas, indirectas = 0.5)');
+  L.push('');
+  L.push('| Semana | Sesiones | '+Object.keys(MG).map(g=>MG[g]).join(' | ')+' |');
+  L.push('|---|---|'+Object.keys(MG).map(()=>'---').join('|')+'|');
+  wks.forEach(function(w){
+    const S_=semanas[w];
+    L.push('| '+w+' | '+S_.sesiones+'/4 | '+Object.keys(MG).map(g=>(Math.round((S_.vol[g]||0)*10)/10)).join(' | ')+' |');
+  });
+  L.push('');
+  L.push('Meta de referencia: '+Object.keys(MG).map(g=>MG[g]+' '+MG_TARGET[g]).join(' · '));
+  L.push('');
+
+  L.push('## Adherencia');
+  L.push('');
+  L.push('| Semana | Sesiones de fuerza | Movilidad (días) | Pasos promedio | Peso promedio (kg) |');
+  L.push('|---|---|---|---|---|');
+  wks.forEach(function(w){
+    const S_=semanas[w];
+    const pp=S_.pasos.length? Math.round(S_.pasos.reduce((a,b)=>a+b,0)/S_.pasos.length):'—';
+    const wp=S_.peso.length? f2(S_.peso.reduce((a,b)=>a+b,0)/S_.peso.length):'—';
+    L.push('| '+w+' | '+S_.sesiones+'/4 | '+S_.mob+'/7 | '+pp+' | '+wp+' |');
+  });
+  L.push('');
+
+  /* ---- progresión por ejercicio ---- */
+  L.push('## Progresión por ejercicio');
+  L.push('');
+  L.push('Mejor serie de cada día (mayor carga con repeticiones registradas), normalizada a kg.');
+  L.push('');
+  const porEj={};
+  conDatos.forEach(function(k){
+    const e=S.log[k];
+    Object.keys(e.sets||{}).forEach(function(id){
+      const m=mejorSerie_(e.sets[id]); if(!m) return;
+      if(!porEj[id]) porEj[id]=[];
+      porEj[id].push({k:k, kg:m.kg, r:m.r, w:m.w, u:m.u});
+    });
+  });
+  const ids=Object.keys(porEj).sort();
+  if(!ids.length){ L.push('_Sin series completadas todavía._'); }
+  else {
+    L.push('| Ejercicio | Sesiones | Primera | Última | Cambio | Historial (kg × reps) |');
+    L.push('|---|---|---|---|---|---|');
+    ids.forEach(function(id){
+      const h=porEj[id], a=h[0], b=h[h.length-1];
+      const dif=b.kg-a.kg, pct=a.kg? (dif/a.kg*100):0;
+      const hist=h.slice(-8).map(x=>f2(x.kg)+'×'+x.r).join(' → ');
+      L.push('| '+nombreEjercicio_(id)+' | '+h.length+' | '+f2(a.kg)+'×'+a.r+' | '+f2(b.kg)+'×'+b.r+' | '
+             +(dif>=0?'+':'')+f2(dif)+' kg ('+(pct>=0?'+':'')+Math.round(pct)+'%) | '+hist+' |');
+    });
+  }
+  L.push('');
+
+  /* ---- rodilla ---- */
+  const rod=conDatos.filter(k=>typeof S.log[k].knee==='number');
+  L.push('## Rodilla derecha (tendinosis)');
+  L.push('');
+  if(!rod.length) L.push('_Sin registros de dolor._');
+  else {
+    L.push('| Fecha | Dolor 0–10 |');
+    L.push('|---|---|');
+    rod.slice(-20).forEach(k=>L.push('| '+k+' | '+S.log[k].knee+' |'));
+    const altos=rod.filter(k=>S.log[k].knee>3).length;
+    L.push('');
+    L.push('Días por encima de 3/10: **'+altos+'** de '+rod.length+' registrados.');
+  }
+  L.push('');
+
+  /* ---- sesiones movidas ---- */
+  const movidos=conDatos.filter(k=>S.log[k].ses);
+  if(movidos.length){
+    L.push('## Días con la sesión cambiada');
+    L.push('');
+    movidos.slice(-20).forEach(k=>L.push('- '+k+' ('+DAYNAME[parseD(k).getDay()]+'): se hizo **'+DAYSHORT[S.log[k].ses]+'** en vez de **'+DAYSHORT[SCHEDULE[parseD(k).getDay()]]+'**'));
+    L.push('');
+  }
+
+  /* ---- notas ---- */
+  const notas=conDatos.filter(k=>S.log[k].notes && S.log[k].notes.trim());
+  if(notas.length){
+    L.push('## Notas');
+    L.push('');
+    notas.slice(-25).forEach(k=>L.push('- **'+k+'**: '+S.log[k].notes.trim().replace(/\n+/g,' ')));
+    L.push('');
+  }
+
+  return L.join('\n');
+}
+
+function copiarInforme(){
+  const t=informe();
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(()=>toast('Informe copiado. Pégalo en el chat.'),
+                                          ()=>verInforme(t));
+  } else verInforme(t);
+}
+function verInforme(t){
+  openSheet('<h3>Informe</h3><div class="tiny" style="margin-bottom:10px">Selecciona todo y copia.</div>'+
+    '<div class="field"><textarea rows="16" style="font-family:ui-monospace,monospace;font-size:11px">'+esc(t)+'</textarea></div>'+
+    '<button class="btn" onclick="closeModal()">Cerrar</button>');
 }
 
 function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -996,11 +1321,15 @@ function saneaLog_(log){
       if(!/^[a-zA-Z0-9_]{1,24}$/.test(id)) return;            // solo ids con forma de ejercicio
       const arr=e.sets[id]; if(!Array.isArray(arr)) return;
       sets[id]=arr.slice(0,12).map(x=> (x && typeof x==='object')
-        ? { w:(typeof x.w==='number'? x.w : txt_(x.w,16)), r:num_(x.r), d:(x.d===true) }
+        ? { w:(typeof x.w==='number'? x.w : txt_(x.w,16)), r:num_(x.r), d:(x.d===true),
+            u:(x.u==='kg'?'kg':(x.u==='lb'?'lb':undefined)) }
         : {});
     });
-    out[k]={ sets, knee:num_(e.knee), notes:txt_(e.notes,3000), bw:num_(e.bw),
-             steps:num_(e.steps), mob:(e.mob===true), _ts:num_(e._ts)||0 };
+    const ses = (typeof e.ses==='string' && /^[a-z0-9]{1,12}$/.test(e.ses)
+                 && (SESSIONS[e.ses] || ['cardio','caminata','descanso'].indexOf(e.ses)>=0)) ? e.ses : null;
+    out[k]={ sets, knee:num_(e.knee), notes:txt_(e.notes,3000), bw:num_(e.bw), bf:num_(e.bf),
+             cintura:num_(e.cintura), steps:num_(e.steps), mob:(e.mob===true), ses:ses,
+             _ts:num_(e._ts)||0 };
   });
   return out;
 }
@@ -1010,6 +1339,7 @@ function saneaSettings_(cfgRem){
   const start = /^\d{4}-\d{2}-\d{2}$/.test(cfgRem.start) ? cfgRem.start : null;
   const ph = [1,2,3].indexOf(cfgRem.phaseOverride)>=0 ? cfgRem.phaseOverride : null;
   return { start: start || S.settings.start, phaseOverride: ph,
+           unidad: (cfgRem.unidad==='kg'?'kg':'lb'),
            kneeClearWeeks: num_(cfgRem.kneeClearWeeks)||0, _ts: num_(cfgRem._ts)||0 };
 }
 
@@ -1057,8 +1387,8 @@ function podar_(log){
   const out={};
   Object.keys(log||{}).forEach(k=>{
     const e=log[k]||{};
-    const vacio = !e._ts && !e.knee && !e.notes && !e.bw && !e.steps && !e.mob
-                  && !Object.keys(e.sets||{}).length;
+    const vacio = !e._ts && !e.knee && !e.notes && !e.bw && !e.bf && !e.cintura
+                  && !e.steps && !e.mob && !e.ses && !Object.keys(e.sets||{}).length;
     if(!vacio) out[k]=e;
   });
   return out;
@@ -1075,7 +1405,8 @@ async function syncPush(silent){
     const r=await fetch(c.url,{
       method:'POST', redirect:'follow',
       headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body:JSON.stringify({token:c.token, data:{settings:limpiaSettings(), log:podar_(S.log), seen:S.seen}})
+      body:JSON.stringify({token:c.token, informe:informe(),
+                           data:{settings:limpiaSettings(), log:podar_(S.log), seen:S.seen}})
     });
     const j=await r.json();
     if(!j.ok) throw new Error(j.error==='token'?'El token no coincide con el del script':(j.error||'respuesta inválida'));
