@@ -44,6 +44,11 @@ header{position:sticky;top:0;z-index:50;background:rgba(13,17,23,.93);backdrop-f
 .hd .sub{font-size:11.5px;color:var(--tx2);margin-top:2px;text-transform:uppercase;letter-spacing:.6px}
 .iconbtn{background:var(--card2);border:1px solid var(--line);color:var(--tx2);border-radius:9px;padding:7px 11px;font-size:13px;cursor:pointer;font-family:inherit}
 .iconbtn:active{background:var(--line)}
+.semnav{display:flex;align-items:center;gap:8px;padding:0 0 7px;font-size:11.5px;color:var(--tx2)}
+.semnav span{flex:1;text-align:center;text-transform:uppercase;letter-spacing:.7px;font-weight:700}
+.navbtn{background:var(--card);border:1px solid var(--line);color:var(--tx2);border-radius:8px;min-width:30px;height:26px;font-size:14px;cursor:pointer;padding:0 8px}
+.navbtn.hoy{font-size:11px;font-weight:700;letter-spacing:.5px}
+.navbtn:active{background:var(--line)}
 .days{display:flex;gap:5px;padding:0 0 10px;overflow-x:auto;scrollbar-width:none}
 .days::-webkit-scrollbar{display:none}
 .dchip{flex:0 0 auto;min-width:46px;text-align:center;padding:7px 4px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:11px;color:var(--tx2);cursor:pointer;transition:.12s}
@@ -136,12 +141,20 @@ body.resting #fab{bottom:calc(88px + env(safe-area-inset-bottom))}
 /* modal */
 .modal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.72);display:none;align-items:flex-end;justify-content:center}
 .modal.on{display:flex}
-.sheet{background:var(--card);border-radius:18px 18px 0 0;width:100%;max-width:620px;max-height:88vh;overflow-y:auto;padding:18px 16px calc(24px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.sheet{background:var(--card);border-radius:18px 18px 0 0;width:100%;max-width:620px;max-height:88vh;overflow-y:auto;padding:0 16px calc(24px + env(safe-area-inset-bottom));border-top:1px solid var(--line);position:relative}
+.grabzone{position:sticky;top:0;z-index:5;background:var(--card);margin:0 -16px 14px;padding:10px 16px 12px;display:flex;align-items:center;gap:10px;cursor:pointer;border-bottom:1px solid var(--line)}
+.cerrar{background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:50%;width:32px;height:32px;font-size:17px;line-height:1;cursor:pointer;flex:0 0 auto}
 .sheet h3{margin:0 0 4px;font-size:17px}
-.grab{width:36px;height:4px;background:var(--line);border-radius:2px;margin:0 auto 14px}
+.grab{flex:1;height:5px;max-width:60px;background:var(--line);border-radius:3px;margin:0 auto}
 
 /* slider */
 input[type=range]{width:100%;accent-color:var(--acc);margin:10px 0}
+.opcion{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:11px 12px;margin-bottom:7px;cursor:pointer}
+.opcion:active{background:var(--line)}
+.opcion-h{display:flex;align-items:center;gap:9px}
+.opcion-n{flex:1;font-size:14px;font-weight:600}
+.opcion-b{flex:0 0 auto;width:20px;height:20px;border-radius:50%;color:#04121f;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.opcion-t{font-size:12px;color:var(--tx2);margin-top:5px;line-height:1.45}
 .kv{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
 .kv:last-child{border:none}
 .kv span:last-child{font-weight:700;font-variant-numeric:tabular-nums}
@@ -184,6 +197,12 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
         <button class="iconbtn" onclick="openMenu()">•••</button>
       </div>
     </div>
+    <div class="semnav">
+      <button class="navbtn" onclick="semana(-1)">‹</button>
+      <span id="semlbl">Esta semana</span>
+      <button class="navbtn" onclick="semana(1)">›</button>
+      <button class="navbtn hoy" onclick="go(todayKey())">Hoy</button>
+    </div>
     <div class="days" id="days"></div>
   </div>
 </header>
@@ -210,116 +229,70 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 
 const MG = {pecho:'Pecho',espalda:'Espalda',hombro:'Hombro',biceps:'Bíceps',triceps:'Tríceps',
             cuadriceps:'Cuádriceps',isquios:'Isquios/Glúteo',gemelo:'Gemelo',core:'Core'};
-const MG_TARGET = {pecho:9,espalda:14,hombro:13.5,biceps:4.5,triceps:9,cuadriceps:9,isquios:12,gemelo:2,core:3};
+const MG_TARGET = {pecho:9,espalda:14,hombro:12.5,biceps:4.5,triceps:9,cuadriceps:9,isquios:12,gemelo:3,core:3};
 
 const SESSIONS = {
   diaA:{
-    title:'Día A', long:'Circuito A — Prensa · Dominada · Press inclinado · Curl femoral', mins:'~53 min',
-    rodilla:true, impacto:true, circuito:true,
+    title:'Día A', long:'A — Cuádriceps · Dominada · Press inclinado · Core', mins:'~59 min',
+    rodilla:true, impacto:true, circuito:true, foco:'cuadriceps',
     blocks:[
       {label:'Antes del circuito — 3 min de bici y directo aquí', rest:45, ex:[
         {id:'esp1',name:'Sentadilla española isométrica',sets:3,target:'40 s',unit:'seg',mg:{cuadriceps:0},
          badges:[['tendon','Tendón'],['tec','Es el calentamiento']],alert:'tendon',
-         notes:['HOT|Sustituye al calentamiento largo: calienta la rodilla y es la dosis de tendón al mismo tiempo.',
-                'Banda anclada atrás a la altura de las rodillas. Rodillas a ~90°, peso en el mediopié.',
+         notes:['HOT|Sustituye al calentamiento largo: calienta la rodilla y es la dosis de tendón.',
+                'Banda anclada atrás a la altura de las rodillas, rodillas a ~90°, peso en el mediopié.',
                 'Debe costar, no debe doler más de 3/10.']},
         {id:'salto1',name:'Saltos — ver fase',sets:3,target:'según fase',unit:'seg',mg:{},
          badges:[['impact','Impacto óseo']],alert:'salto',jump:true,
-         notes:['HOT|Con las piernas FRESCAS, antes del circuito.',
-                'Aterrizaje suave sobre metatarso, sin ruido seco.',
-                'Descanso completo entre series: el hueso se desensibiliza a los pocos ciclos.']}
+         notes:['HOT|Piernas frescas, antes del circuito.','Aterrizaje suave sobre metatarso, sin ruido seco.']}
       ]},
       {label:'CIRCUITO · 3 rondas · 20–30 s entre ejercicios', rest:30, ex:[
         {id:'prensa',name:'1. Prensa 45°',sets:3,target:'8–12',unit:'reps',mg:{cuadriceps:1,isquios:.5},
          badges:[['tempo','Tempo 3s'],['tendon','HSR']],alert:'tempo',
          notes:['HOT|TEMPO: 3 segundos bajando, 1 s de pausa abajo, subida normal.',
-                'Carga pesada y lenta: lo que la evidencia respalda para tendinopatía.',
                 'Referencia tuya: has llegado a 3 discos de 45 lb + 25 lb por lado.']},
         {id:'dominada',name:'2. Dominada con lastre',sets:3,target:'6–10',unit:'reps',mg:{espalda:1,biceps:.5},
          badges:[['tec','Lastre']],
-         notes:['HOT|Sacas 8–10 sin asistencia: ponle lastre para quedarte en 6–10. Cuando pases de 10 limpias, sube el lastre.',
-                'Cuelgue completo abajo — también es movilidad de hombro.',
-                'Codos a las costillas, no jales con los brazos.']},
+         notes:['HOT|Sacas 8–10 sin asistencia: ponle lastre para quedarte en 6–10.',
+                'Cuelgue completo abajo — también es movilidad de hombro.']},
         {id:'pressinc',name:'3. Press inclinado con mancuernas',sets:3,target:'6–10',unit:'reps',mg:{pecho:1,hombro:.5,triceps:.5},
          badges:[['tec','Rango completo']],
          notes:['Banco a 30°, no más.',
-                'HOT|Baja hasta sentir estiramiento en el pecho. Rango completo bajo carga = ganancia de movilidad. Si te falta rango, baja el peso, no el rango.']},
-        {id:'curlfem',name:'4. Curl femoral',sets:3,target:'8–12',unit:'reps',mg:{isquios:1},
-         notes:['Controla la bajada 2–3 s.','Y de aquí vuelves a la prensa para la siguiente ronda.']}
+                'HOT|Baja hasta sentir estiramiento en el pecho. Si te falta rango, baja el peso, no el rango.']},
+        {id:'rueda',name:'4. Rueda abdominal — de pie con tope',sets:3,target:'8–12',unit:'reps',mg:{core:1},
+         badges:[['tec','Por reps']],alert:'rueda',
+         notes:['HOT|Por REPETICIONES, no por tiempo.','HOT|Progresas ALEJANDO EL TOPE, no sumando reps.',
+                'Si lo sientes en la lumbar y no en el abdomen, te pasaste del rango.']}
       ]},
-      {label:'Cierre — opcional si vas justo de tiempo', rest:20, ex:[
-        {id:'facepull',name:'Face pull con polea o banda',sets:4,target:'myo-reps',unit:'reps',mg:{espalda:.25,hombro:.5},
-         badges:[['myo','Myo-reps'],['mov','Salud de hombro']],alert:'myo',myo:true,opcional:true,
-         filas:['Activación 15–20','Mini 5–6','Mini 5–6','Mini 5–6'],
-         notes:['HOT|Si solo puedes hacer un opcional en la semana, que sea este: es el que atiende tu problema de hombros.',
-                'Codos altos, rotación externa al final, pausa 1 s. Poco peso.']}
+      {label:'Después del circuito — trabajo de tendón, no es opcional', rest:90, ex:[
+        {id:'extrod',name:'Extensión de rodilla',sets:3,target:'10–15',unit:'reps',mg:{cuadriceps:1},
+         badges:[['tempo','Tempo 3s'],['tendon','HSR']],alert:'tempo',
+         notes:['HOT|TEMPO: 3 segundos en la BAJADA. Sin tempo no te sirve para el tendón.',
+                'HOT|Va DESPUÉS del circuito a propósito: el cuádriceps ya trabajó en la prensa, así que aquí necesitas menos peso para el mismo estímulo del tendón.',
+                'Rango medio. Pausa 1 s arriba.']}
       ]}
     ]
   },
 
   diaB:{
-    title:'Día B', long:'Circuito B — Extensión · Remo · Press militar · Peso muerto rumano', mins:'~48 min',
-    rodilla:true, circuito:true,
+    title:'Día B', long:'B — Isquios · Remo · Press militar · Gemelo', mins:'~44 min',
+    circuito:true, foco:'isquios',
     blocks:[
-      {label:'Antes del circuito — 3 min de bici y directo aquí', rest:45, ex:[
-        {id:'esp2',name:'Sentadilla española isométrica',sets:3,target:'40 s',unit:'seg',mg:{cuadriceps:0},
-         badges:[['tendon','Tendón'],['tec','Es el calentamiento']],alert:'tendon',
-         notes:['HOT|La tendinopatía se resuelve cargando progresivamente, no estirando.',
-                'Hoy hay extensión de rodilla: este bloque no se salta.']}
-      ]},
       {label:'CIRCUITO · 3 rondas · 20–30 s entre ejercicios', rest:30, ex:[
-        {id:'extrod',name:'1. Extensión de rodilla',sets:3,target:'10–15',unit:'reps',mg:{cuadriceps:1},
-         badges:[['tempo','Tempo 3s'],['tendon','HSR']],alert:'tempo',
-         notes:['HOT|TEMPO: 3 segundos en la BAJADA. Sin tempo no te sirve para el tendón.',
-                'HOT|No es tu enemiga: carga tu tendón cuadricipital de forma directa y controlable.',
-                'Rango medio al inicio. Pausa 1 s arriba.']},
-        {id:'remomanc',name:'2. Remo con mancuerna a una mano',sets:3,target:'8–12',unit:'reps',mg:{espalda:1,biceps:.5},
-         notes:['Estiramiento completo abajo, dejando que la escápula se abra.',
-                'Jala hacia la cadera, codo pegado al cuerpo. Torso quieto.']},
-        {id:'pressmil',name:'3. Press militar sentado con mancuernas',sets:3,target:'8–12',unit:'reps',mg:{hombro:1,triceps:.5},
-         badges:[['mov','Movilidad']],
-         notes:['HOT|Tu mejor ejercicio de movilidad de hombro disfrazado de fuerza. Extiende COMPLETO arriba, brazos junto a las orejas.',
-                'Si no llegas sin arquear la lumbar, ese es tu déficit: baja el peso y trabaja el rango.',
-                'Costillas abajo, glúteo apretado.']},
-        {id:'rdl',name:'4. Peso muerto rumano con mancuernas',sets:3,target:'8–10',unit:'reps',mg:{isquios:1},
+        {id:'rdl',name:'1. Peso muerto rumano con mancuernas',sets:3,target:'8–10',unit:'reps',mg:{isquios:1},
          badges:[['tec','Rango completo']],
          notes:['HOT|Baja hasta donde llegues SIN redondear la espalda baja. Ese punto va a mejorar solo.',
-                'Cadera atrás, no es una sentadilla. Mancuernas rozando las piernas.']}
-      ]},
-      {label:'Cierre — opcional si vas justo de tiempo', rest:20, ex:[
-        {id:'gemelo1',name:'Elevación de talón de pie',sets:4,target:'myo-reps',unit:'reps',mg:{gemelo:.5},
-         badges:[['myo','Myo-reps'],['tec','Opcional']],alert:'myo',myo:true,opcional:true,
-         filas:['Activación 12–15','Mini 4–5','Mini 4–5','Mini 4–5'],
-         notes:['Con las mismas mancuernas del peso muerto rumano.',
-                'Pausa 1 s arriba y 1 s en el estiramiento de abajo.']}
-      ]}
-    ]
-  },
-
-  diaC:{
-    title:'Día C', long:'Circuito C — Hip thrust · Remo polea · Fondos · Rueda', mins:'~44 min',
-    circuito:true,
-    blocks:[
-      {label:'CIRCUITO · 3 rondas · 20–30 s entre ejercicios', rest:30, ex:[
-        {id:'hipthrust',name:'1. Hip thrust con mancuerna sobre banco',sets:3,target:'8–12',unit:'reps',mg:{isquios:1},
-         notes:['HOT|Con MANCUERNA, no con barra. Montar la barra con almohadilla te comía 3 minutos.',
-                'Escápulas en el borde del banco, barbilla al pecho, costillas abajo.',
-                'Pausa 1 s arriba apretando glúteo. No hiperextiendas la lumbar.']},
-        {id:'remopolea',name:'2. Remo en polea baja (agarre neutro)',sets:3,target:'8–12',unit:'reps',mg:{espalda:1,biceps:.5},
-         badges:[['mov','Rango']],
-         notes:['HOT|Deja que la escápula se estire hacia adelante al soltar — ahí está la movilidad torácica.',
-                'Torso quieto: no uses la espalda baja para jalar.']},
-        {id:'fondos',name:'3. Fondos en paralelas con lastre',sets:3,target:'8–12',unit:'reps',mg:{pecho:1,triceps:1},
-         badges:[['tec','Lastre'],['tendon','Ojo hombro']],
-         notes:['HOT|Sacas 12+ a peso corporal: eso ya es resistencia. Empieza con 5–10 kg para caer en 8–12.',
-                'HOT|NO bajes más allá de que el brazo quede paralelo al piso. Ahí se irrita el hombro.',
-                'Torso ligeramente inclinado al frente.']},
-        {id:'rueda',name:'4. Rueda abdominal — de pie con tope',sets:3,target:'8–12',unit:'reps',mg:{core:1},
-         badges:[['tec','Por reps']],alert:'rueda',
-         notes:['HOT|Por REPETICIONES, no por tiempo. Es un ejercicio dinámico.',
-                'HOT|Progresas ALEJANDO EL TOPE, no sumando reps.',
-                'La costilla manda: si lo sientes en la lumbar y no en el abdomen, te pasaste del rango.',
-                'Si prefieres tu esquema de 10 de pie + 10 de rodillas, hazlo — cuenta igual.']}
+                'Cadera atrás, no es una sentadilla. Mancuernas rozando las piernas.',
+                'HOT|No carga la rodilla: por eso hoy no hay isométricos ni saltos.']},
+        {id:'remomanc',name:'2. Remo con mancuerna a una mano',sets:3,target:'8–12',unit:'reps',mg:{espalda:1,biceps:.5},
+         notes:['Estiramiento completo abajo, dejando que la escápula se abra.',
+                'Jala hacia la cadera, codo pegado al cuerpo.']},
+        {id:'pressmil',name:'3. Press militar sentado con mancuernas',sets:3,target:'8–12',unit:'reps',mg:{hombro:1,triceps:.5},
+         badges:[['mov','Movilidad']],
+         notes:['HOT|Tu mejor ejercicio de movilidad de hombro disfrazado de fuerza. Extiende COMPLETO arriba.',
+                'Si no llegas sin arquear la lumbar, ese es tu déficit: baja el peso y trabaja el rango.']},
+        {id:'gemelo1',name:'4. Elevación de talón de pie',sets:3,target:'12–15',unit:'reps',mg:{gemelo:1},
+         notes:['Pausa 1 s arriba y 1 s en el estiramiento de abajo. Rango completo, sin rebotar.']}
       ]},
       {label:'Cierre — opcional si vas justo de tiempo', rest:20, ex:[
         {id:'lateral',name:'Elevaciones laterales',sets:4,target:'myo-reps',unit:'reps',mg:{hombro:.5},
@@ -330,14 +303,14 @@ const SESSIONS = {
     ]
   },
 
-  diaD:{
-    title:'Día D', long:'Circuito D — Búlgara · Pull-over · Press plano · Press Arnold', mins:'~56 min',
-    rodilla:true, impacto:true, circuito:true,
+  diaC:{
+    title:'Día C', long:'C — Búlgara · Remo polea · Fondos · Press Arnold', mins:'~56 min',
+    rodilla:true, impacto:true, circuito:true, foco:'cuadriceps',
     blocks:[
       {label:'Antes del circuito — 3 min de bici y directo aquí', rest:45, ex:[
-        {id:'esp3',name:'Sentadilla española isométrica',sets:3,target:'40 s',unit:'seg',mg:{cuadriceps:0},
-         badges:[['tendon','Tendón']],alert:'tendon',
-         notes:['HOT|Hoy hay búlgara, que es el ejercicio que más puede molestarte la rodilla. Este bloque no se salta.']},
+        {id:'esp2',name:'Sentadilla española isométrica',sets:3,target:'40 s',unit:'seg',mg:{cuadriceps:0},
+         badges:[['tendon','Tendón'],['tec','Es el calentamiento']],alert:'tendon',
+         notes:['HOT|Hoy hay búlgara, el ejercicio que más puede molestarte la rodilla. Este bloque no se salta.']},
         {id:'salto2',name:'Saltos — ver fase',sets:3,target:'según fase',unit:'seg',mg:{},
          badges:[['impact','Impacto óseo']],alert:'salto',jump:true,
          notes:['HOT|Piernas frescas, antes del circuito.','Aterrizaje absorbido y silencioso.']}
@@ -347,28 +320,55 @@ const SESSIONS = {
          badges:[['tendon','Ojo rodilla']],
          notes:['HOT|Rango que NO duela. Si la rodilla derecha protesta, acorta el rango antes de quitar el ejercicio.',
                 'Torso ligeramente al frente = más glúteo, menos tendón rotuliano.',
-                'Empieza por la pierna derecha e iguala repeticiones con la izquierda.',
-                'HOT|Es el ejercicio más lento de la semana: dos piernas por serie. Ten banco y mancuernas listos.']},
-        {id:'pullover',name:'2. Pull-over en polea alta',sets:3,target:'10–12',unit:'reps',mg:{espalda:1},
-         badges:[['mov','Dorsal']],
-         notes:['HOT|Trabaja el dorsal en rango largo — el dorsal corto es el limitante #1 para levantar los brazos.',
-                'Brazos casi rectos, el movimiento sale del hombro.']},
-        {id:'pressplano',name:'3. Press plano (mancuernas o barra)',sets:3,target:'8–12',unit:'reps',mg:{pecho:1,triceps:.5},
-         notes:['Con mancuernas ganas rango; con barra ganas carga. Alterna cada bloque de 6 semanas.',
-                'Baja controlado, sin rebotar en el pecho.']},
+                'Empieza por la pierna derecha e iguala repeticiones con la izquierda.']},
+        {id:'remopolea',name:'2. Remo en polea baja (agarre neutro)',sets:3,target:'8–12',unit:'reps',mg:{espalda:1,biceps:.5},
+         badges:[['mov','Rango']],
+         notes:['HOT|Deja que la escápula se estire hacia adelante al soltar — ahí está la movilidad torácica.']},
+        {id:'fondos',name:'3. Fondos en paralelas con lastre',sets:3,target:'8–12',unit:'reps',mg:{pecho:1,triceps:1},
+         badges:[['tec','Lastre'],['tendon','Ojo hombro']],
+         notes:['HOT|Sacas 12+ a peso corporal: empieza con 5–10 kg para caer en 8–12.',
+                'HOT|NO bajes más allá de que el brazo quede paralelo al piso.']},
         {id:'arnold',name:'4. Press Arnold o press de pie con mancuernas',sets:3,target:'10–12',unit:'reps',mg:{hombro:1,triceps:.5},
-         notes:['Rango completo arriba. Costillas abajo.',
-                'Va después del pull-over para que el hombro llegue con descanso del press plano.']}
+         notes:['Rango completo arriba. Costillas abajo.']}
       ]},
       {label:'Cierre — opcional si vas justo de tiempo', rest:20, ex:[
-        {id:'facepull2',name:'Face pull con polea o banda',sets:4,target:'myo-reps',unit:'reps',mg:{espalda:.25,hombro:.5},
+        {id:'facepull',name:'Face pull con polea o banda',sets:4,target:'myo-reps',unit:'reps',mg:{espalda:.25,hombro:.5},
          badges:[['myo','Myo-reps'],['mov','Salud de hombro']],alert:'myo',myo:true,opcional:true,
          filas:['Activación 15–20','Mini 5–6','Mini 5–6','Mini 5–6'],
-         notes:['Segunda dosis de la semana. Es el ejercicio con mejor retorno para tus hombros.']}
+         notes:['HOT|Si solo haces un opcional en la semana, que sea este: atiende tu problema de hombros.',
+                'Codos altos, rotación externa al final, pausa 1 s.']}
+      ]}
+    ]
+  },
+
+  diaD:{
+    title:'Día D', long:'D — Hip thrust · Pull-over · Press plano · Face pull', mins:'~50 min',
+    circuito:true, foco:'isquios',
+    blocks:[
+      {label:'CIRCUITO · 3 rondas · 20–30 s entre ejercicios', rest:30, ex:[
+        {id:'hipthrust',name:'1. Hip thrust con mancuerna sobre banco',sets:3,target:'8–12',unit:'reps',mg:{isquios:1},
+         notes:['HOT|Con MANCUERNA, no con barra. Montar la barra te comía 3 minutos.',
+                'Escápulas en el borde del banco, barbilla al pecho, costillas abajo.',
+                'Pausa 1 s arriba apretando glúteo. No hiperextiendas la lumbar.']},
+        {id:'pullover',name:'2. Pull-over en polea alta',sets:3,target:'10–12',unit:'reps',mg:{espalda:1},
+         badges:[['mov','Dorsal']],
+         notes:['HOT|El dorsal corto es el limitante #1 para levantar los brazos por encima de la cabeza.',
+                'Brazos casi rectos, el movimiento sale del hombro.']},
+        {id:'pressplano',name:'3. Press plano (mancuernas o barra)',sets:3,target:'8–12',unit:'reps',mg:{pecho:1,triceps:.5},
+         notes:['Con mancuernas ganas rango; con barra ganas carga. Alterna cada 6 semanas.']},
+        {id:'facepull2',name:'4. Face pull con polea o banda',sets:3,target:'15–20',unit:'reps',mg:{espalda:.5,hombro:1},
+         badges:[['mov','Salud de hombro']],
+         notes:['Segunda dosis de la semana. Codos altos, rotación externa, pausa 1 s. Poco peso, mucho control.']}
+      ]},
+      {label:'Después del circuito — isquios', rest:90, ex:[
+        {id:'curlfem',name:'Curl femoral (acostado o sentado)',sets:3,target:'8–12',unit:'reps',mg:{isquios:1},
+         notes:['Controla la bajada 2–3 s.',
+                'HOT|Va después del circuito para que el hip thrust no llegue con el isquio ya cansado.']}
       ]}
     ]
   }
 };
+
 
 const MOBILITY = [
   {name:'Extensión torácica sobre foam roller',dur:60,reps:'60 s × 3 alturas',x:3,
@@ -384,7 +384,7 @@ const MOBILITY = [
   {name:'Postura del niño con rotación',dur:45,reps:'45 s por lado',x:2,
    cue:'De rodillas, glúteo a los talones, brazos extendidos al frente. Pasa una mano por debajo del otro brazo rotando el torso. Respira profundo en la posición: la exhalación larga es lo que gana rango.'},
   {name:'Pull-apart con banda',dur:45,reps:'15–20 repeticiones',x:1,
-   cue:'Salió del gym para ahorrarte tiempo y aquí rinde igual. Brazos rectos, separa la banda hasta tocarte el pecho. Pausa 1 s al final, lento. Es trabajo de escápula y postura, no de fuerza.'},
+   cue:'Brazos rectos, separa la banda hasta tocarte el pecho. Pausa 1 s al final, lento. Es trabajo de escápula y postura, no de fuerza.'}
 ];
 
 const PHASES = {
@@ -437,6 +437,7 @@ const DAYSHORT = {diaA:'A',diaB:'B',cardio:'Bici',diaC:'C',diaD:'D',caminata:'Ca
 const LS='dany_train_v1';
 let S = load();
 let viewDate = todayKey();
+let semanaOffset = 0;      // 0 = semana de viewDate, -1 = anterior, +1 = siguiente
 
 function load(){
   try{const r=localStorage.getItem(LS); if(r) return JSON.parse(r);}catch(e){}
@@ -485,7 +486,10 @@ function phaseFor(k){
 }
 
 /* ============================================================ RENDER */
-function render(){
+function render(irArriba){
+  const scrollPrevio = window.scrollY || window.pageYOffset || 0;
+  const activo = document.activeElement;
+  const idActivo = activo && activo.dataset ? activo.dataset.campo : null;
   const d=parseD(viewDate), dow=d.getDay(), key=sesionDe(viewDate), ss=SESSIONS[key];
   const isToday = viewDate===todayKey();
 
@@ -496,7 +500,7 @@ function render(){
     ' · Semana '+weekNum(viewDate)+' · Fase '+phaseFor(viewDate);
 
   // day chips
-  const mon=new Date(d); mon.setDate(d.getDate()-((d.getDay()+6)%7));
+  const mon=new Date(d); mon.setDate(d.getDate()-((d.getDay()+6)%7) + semanaOffset*7);
   let dh='';
   for(let i=0;i<7;i++){
     const dd=new Date(mon); dd.setDate(mon.getDate()+i);
@@ -504,7 +508,11 @@ function render(){
     dh+=`<div class="dchip ${k===viewDate?'on':''} ${k===todayKey()?'today':''} ${esProgramado(k)?'':'movido'}" onclick="go('${k}')">
       <div class="dn">${DAYNAME[dd.getDay()]}</div><div class="dt">${DAYSHORT[sk]}</div></div>`;
   }
+  const finSem=new Date(mon); finSem.setDate(mon.getDate()+6);
   document.getElementById('days').innerHTML=dh;
+  const et=document.getElementById('semlbl');
+  if(et) et.textContent = semanaOffset===0 ? 'Esta semana'
+    : mon.getDate()+'/'+(mon.getMonth()+1)+' – '+finSem.getDate()+'/'+(finSem.getMonth()+1);
 
   const m=document.getElementById('main');
   if(ss) m.innerHTML=renderStrength(key,ss);
@@ -512,11 +520,35 @@ function render(){
   else if(key==='caminata') m.innerHTML=renderWalk();
   else m.innerHTML=renderRest();
 
-  // auto-open first unseen alert of the session
+  // Devolver la pantalla a donde estaba: sin esto, cada palomeo te brinca el scroll.
+  if(irArriba) window.scrollTo(0,0);
+  else {
+    window.scrollTo(0, scrollPrevio);
+    if(idActivo){
+      const el=document.querySelector('[data-campo="'+idActivo+'"]');
+      if(el && el.focus){ el.focus(); if(el.setSelectionRange && el.type!=='number'){ try{el.setSelectionRange(el.value.length,el.value.length);}catch(e){} } }
+    }
+  }
+
   if(ss && isToday) maybeAlert(key,ss);
 }
 
-function go(k){ viewDate=k; render(); window.scrollTo(0,0); }
+function go(k){ viewDate=k; semanaOffset=0; render(true); }
+function semana(n){ semanaOffset+=n; render(); }
+
+/* Deslizar la tira de días para cambiar de semana */
+(function(){
+  let x0=null;
+  document.addEventListener('touchstart',function(e){
+    const t=e.target.closest && e.target.closest('#days, .semnav');
+    x0 = t ? e.touches[0].clientX : null;
+  },{passive:true});
+  document.addEventListener('touchend',function(e){
+    if(x0===null) return;
+    const dx=e.changedTouches[0].clientX-x0; x0=null;
+    if(Math.abs(dx)>45) semana(dx<0?1:-1);
+  },{passive:true});
+})();
 
 /* Los saltos cambian de número de series según la fase; el resto es fijo. */
 function nSeries(x, ph){ return x.jump ? (PHASES[ph].jumpSets||x.sets) : x.sets; }
@@ -590,18 +622,81 @@ function controlDia(){
 const TODAS=[['diaA','Circuito A'],['diaB','Circuito B'],['cardio','Intervalos + movilidad'],
              ['diaC','Circuito C'],['diaD','Circuito D'],['caminata','Caminata larga'],['descanso','Descanso']];
 
+/* ============================================================ CONSEJO DE CAMBIO
+   Mira qué músculos grandes trabajaste en las últimas 48 h y evalúa
+   si la sesión que quieres meter hoy choca con esa recuperación. */
+const GRANDES = ['cuadriceps','isquios','pecho','espalda'];
+
+function musculosDe(sk){
+  const ss=SESSIONS[sk]; if(!ss) return {};
+  const m={};
+  ss.blocks.forEach(b=>b.ex.forEach(x=>Object.keys(x.mg||{}).forEach(g=>{
+    if(x.mg[g]>=1) m[g]=(m[g]||0)+x.sets*x.mg[g];
+  })));
+  return m;
+}
+/* Qué se entrenó realmente un día: lo registrado si hay, si no lo planeado. */
+function musculosDelDia(k){
+  const e=S.log[k], m={};
+  let hubo=false;
+  if(e && e.sets){
+    Object.keys(e.sets).forEach(function(id){
+      const n=seriesHechas(e.sets[id]); if(!n) return; hubo=true;
+      const mg=catMg(id);
+      Object.keys(mg).forEach(g=>{ if(mg[g]>=1) m[g]=(m[g]||0)+n*mg[g]; });
+    });
+  }
+  if(hubo) return m;
+  // Sin registros: si el día ya pasó, asumimos que no entrenaste. Si es hoy o
+  // futuro, usamos lo planeado para poder avisarte por adelantado.
+  return (k < todayKey()) ? {} : musculosDe(sesionDe(k));
+}
+function diaAntes(k,n){ const d=parseD(k); d.setDate(d.getDate()-n); return ymd(d); }
+
+function consejoCambio(sk, fecha){
+  if(!SESSIONS[sk]) return {n:'bien', t:sk==='descanso'?'Descanso. Siempre es una opción válida.'
+                                     :(sk==='caminata'?'Caminata. No interfiere con nada.'
+                                     :'Cardio en bici. No compite con la fuerza si no vas a hacer pierna hoy.')};
+  const hoy=musculosDe(sk);
+  const ayer=musculosDelDia(diaAntes(fecha,1));
+  const antier=musculosDelDia(diaAntes(fecha,2));
+  const choqueAyer=[], choqueAntier=[];
+  const UMBRAL = 2;   // dos series o más de un grupo grande ya dejan huella al día siguiente
+  GRANDES.forEach(function(g){
+    if((hoy[g]||0)>=UMBRAL){
+      if((ayer[g]||0)>=UMBRAL) choqueAyer.push(MG[g]);
+      else if((antier[g]||0)>=UMBRAL) choqueAntier.push(MG[g]);
+    }
+  });
+  if(choqueAyer.length)
+    return {n:'mal', t:'Ayer ya cargaste '+choqueAyer.join(' y ').toLowerCase()+'. A 24 h todavía no recupera el rendimiento: vas a mover menos peso y el estímulo se desperdicia.'};
+  if(choqueAntier.length)
+    return {n:'ojo', t:'Hace 48 h trabajaste '+choqueAntier.join(' y ').toLowerCase()+'. Ya es aceptable, pero si puedes esperar un día más, mejor.'};
+  return {n:'bien', t:'No choca con lo de los últimos dos días.'};
+}
+
 function openCambiar(){
   const act=sesionDe(viewDate), d=parseD(viewDate);
+  const ICONO={bien:'✓',ojo:'!',mal:'✕'};
+  const COLOR={bien:'var(--ok)',ojo:'var(--warn)',mal:'var(--bad)'};
   let b='';
   TODAS.forEach(function(par){
     const k=par[0], n=par[1];
-    b+=`<button class="btn ${k===act?'':'ghost'} sm" onclick="ponSesion('${k}')">${n}${k===SCHEDULE[d.getDay()]?' · programada':''}</button>`;
+    const c=consejoCambio(k, viewDate);
+    b+=`<div class="opcion" onclick="ponSesion('${k}')">
+      <div class="opcion-h">
+        <span class="opcion-n">${n}${k===SCHEDULE[d.getDay()]?' · programada':''}${k===act?' · activa':''}</span>
+        <span class="opcion-b" style="background:${COLOR[c.n]}">${ICONO[c.n]}</span>
+      </div>
+      <div class="opcion-t">${esc(c.t)}</div>
+    </div>`;
   });
   openSheet(`<h3>¿Qué entreno hoy?</h3>
   <div class="tiny" style="margin-bottom:12px">${DAYNAME[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}. Cambia solo este día; el resto de la semana no se toca.</div>
+  <div class="tiny" style="margin-bottom:10px"><span style="color:var(--ok)">✓</span> sin choque · <span style="color:var(--warn)">!</span> aceptable · <span style="color:var(--bad)">✕</span> mala idea hoy</div>
   ${b}
   ${esProgramado(viewDate)?'':'<button class="btn ghost sm" onclick="ponSesion(null)">Volver a lo programado</button>'}
-  <div class="banner b-warn" style="margin-top:14px"><b>Ojo con dos días de pierna seguidos</b>Si mueves una sesión de pierna y te queda pegada a la otra, tus piernas llegan cansadas a la segunda y desperdicias el estímulo. Si puedes, mete el torso o el cardio en medio.</div>
+  <div class="banner b-acc" style="margin-top:14px"><b>Cómo se calcula</b>Mira qué grupos grandes cargaste ayer y antier — usando lo que <b style="display:inline;text-transform:none;letter-spacing:0;font-size:13.5px;color:var(--tx)">realmente registraste</b>, no lo que estaba planeado. A 24 h el rendimiento del mismo músculo todavía no vuelve a la línea base; a 48 h sí.</div>
   <button class="btn ghost" onclick="closeModal()">Cerrar</button>`);
 }
 function ponSesion(k){
@@ -708,8 +803,8 @@ function renderEx(x,e,rest,ph){
     const s=arr[i]||{};
     rows+=`<div class="srow">
       <div class="sn">${i+1}</div>
-      <input type="${x.unit==='seg'?'text':'number'}" step="0.5" inputmode="${x.unit==='seg'?'text':'decimal'}" placeholder="${x.jump?esc((PHASES[ph].jumpFilas||[])[i]||''):(x.filas?esc(x.filas[i]||''):(prev&&prev[i]?esc(String(prev[i].w??'')):'—'))}" value="${esc(String(s.w??''))}" oninput="setSet('${x.id}',${i},'w',this.value)">
-      <input type="number" inputmode="numeric" placeholder="${prev&&prev[i]?esc(String(prev[i].r??'')):'—'}" value="${esc(String(s.r??''))}" oninput="setSet('${x.id}',${i},'r',this.value)" ${x.unit==='seg'?'disabled style="opacity:.3"':''}>
+      <input data-campo="${x.id}-${i}-w" type="${x.unit==='seg'?'text':'number'}" step="0.5" inputmode="${x.unit==='seg'?'text':'decimal'}" placeholder="${x.jump?esc((PHASES[ph].jumpFilas||[])[i]||''):(x.filas?esc(x.filas[i]||''):(prev&&prev[i]?esc(String(prev[i].w??'')):'—'))}" value="${esc(String(s.w??''))}" oninput="setSet('${x.id}',${i},'w',this.value)">
+      <input data-campo="${x.id}-${i}-r" type="number" inputmode="numeric" placeholder="${prev&&prev[i]?esc(String(prev[i].r??'')):'—'}" value="${esc(String(s.r??''))}" oninput="setSet('${x.id}',${i},'r',this.value)" ${x.unit==='seg'?'disabled style="opacity:.3"':''}>
       <div class="sdone ${s.d?'on':''}" onclick="toggleSet('${x.id}',${i},${rest})">✓</div>
     </div>`;
   }
@@ -753,7 +848,7 @@ function prevTxt(a){
 
 function renderCardio(){
   const ph=phaseFor(viewDate), p=PHASES[ph].int, e=entry(viewDate);
-  return `<div class="card">
+  return controlDia() + `<div class="card">
     <b style="font-size:15px">Intervalos en bicicleta</b>
     <div class="tiny">40–45 min con calentamiento y movilidad · Fase ${ph}, semanas ${PHASES[ph].w}</div>
   </div>
@@ -779,7 +874,7 @@ function renderCardio(){
 
 function renderWalk(){
   const e=entry(viewDate);
-  return `<div class="card"><b style="font-size:15px">Caminata larga — 45–60 min</b>
+  return controlDia() + `<div class="card"><b style="font-size:15px">Caminata larga — 45–60 min</b>
   <div class="tiny">Opcional. No es una sesión de gym: es tu vida social con piernas.</div></div>
   <div class="banner b-ok"><b>Por qué importa más de lo que parece</b>Estás en 3,000–6,000 pasos. El riesgo de muerte prematura en menores de 60 se estabiliza cerca de los 8,000–10,000 pasos/día (Paluch 2022, Lancet Public Health). Es tu palanca más barata y la que menos estás usando. Meta: 8,000, empezando por 7,000 tres semanas.</div>
   <div class="card">
@@ -797,7 +892,7 @@ function renderWalk(){
 
 function renderRest(){
   const e=entry(viewDate);
-  return `<div class="card"><b style="font-size:15px">Descanso</b>
+  return controlDia() + `<div class="card"><b style="font-size:15px">Descanso</b>
   <div class="tiny">Domingo. No entrenes. En déficit calórico la recuperación es la mitad del programa.</div></div>
   <div class="banner b-acc"><b>Lo único de hoy</b>Los 9 minutos de movilidad. La frecuencia importa más que la duración de la sesión — 9 min diarios superan a una hora semanal.</div>
   <button class="btn" onclick="openMob()">Rutina de movilidad (9 min)</button>
@@ -819,6 +914,18 @@ function toggleSet(exid,i,rest){
   const e=entry(viewDate); if(!e.sets[exid]) e.sets[exid]=[];
   if(!e.sets[exid][i]) e.sets[exid][i]={};
   const now=!e.sets[exid][i].d;
+  const s0=e.sets[exid][i];
+  // Si palomeas sin escribir nada, se copia lo de la última vez (que es lo que
+  // estabas viendo en gris). Si algo cambió, lo corriges encima.
+  if(now && (s0.w===undefined||s0.w===null||s0.w==='') && (s0.r===undefined||s0.r===null||s0.r==='')){
+    const p=prevFor(exid);
+    if(p && p[i]){
+      if(p[i].w!==undefined && p[i].w!==null && p[i].w!=='') { s0.w=p[i].w; if(p[i].u) s0.u=p[i].u; }
+      if(p[i].r!==undefined && p[i].r!==null && p[i].r!=='') s0.r=p[i].r;
+      s0.auto=true;
+    }
+  }
+  if(!now) delete s0.auto;
   e.sets[exid][i].d=now; stamp(); save();
   const wasOpen=document.getElementById('ex-'+exid).classList.contains('open');
   render();
@@ -861,8 +968,31 @@ function beep(n=2){
 }
 
 /* ============================================================ MODALS */
-function openSheet(html){ document.getElementById('sheet').innerHTML='<div class="grab"></div>'+html; document.getElementById('modal').classList.add('on'); }
+function openSheet(html){
+  const sh=document.getElementById('sheet');
+  sh.innerHTML = '<div class="grabzone" onclick="closeModal()">'
+    + '<div style="width:32px"></div><div class="grab"></div>'
+    + '<button class="cerrar" onclick="event.stopPropagation();closeModal()">&times;</button></div>'
+    + html;
+  sh.scrollTop=0;
+  document.getElementById('modal').classList.add('on');
+}
 function closeModal(){ document.getElementById('modal').classList.remove('on'); stopInt(); stopMob(); }
+
+/* Deslizar la hoja hacia abajo la cierra, además del botón ✕ y de tocar afuera */
+(function(){
+  let y0=null;
+  document.addEventListener('touchstart',function(e){
+    const s=document.getElementById('sheet');
+    if(!s || !s.contains(e.target)) { y0=null; return; }
+    y0 = s.scrollTop<=0 ? e.touches[0].clientY : null;
+  },{passive:true});
+  document.addEventListener('touchend',function(e){
+    if(y0===null) return;
+    const dy=e.changedTouches[0].clientY-y0; y0=null;
+    if(dy>70) closeModal();
+  },{passive:true});
+})();
 
 const ALERTS={
   tempo:{t:'Tempo — esto no es opcional',h:`<p class="note hot">Este ejercicio lleva <b>3 segundos controlados en la fase excéntrica</b> (la bajada) y 1 s de pausa.</p>

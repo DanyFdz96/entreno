@@ -2,7 +2,7 @@
    Las llamadas a Google (sincronización) nunca se interceptan ni se guardan
    en caché — ni por privacidad ni por frescura de los datos.
    Sube el número de versión cuando actualices la app. */
-const CACHE = 'entreno-v8';
+const CACHE = 'entreno-v9';
 const FILES = ['./', './index.html', './manifest.webmanifest',
                './icon-180.png', './icon-192.png', './icon-512.png'];
 
