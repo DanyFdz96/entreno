@@ -28,6 +28,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
 body{
   background:var(--bg);color:var(--tx);
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
@@ -113,7 +114,7 @@ button{font-family:inherit}
 .sets{margin-top:11px}
 .srow{display:grid;grid-template-columns:26px 1fr 1fr 40px;gap:7px;align-items:center;margin-bottom:6px}
 .srow .sn{font-size:11px;color:var(--tx3);text-align:center;font-weight:700}
-.srow input{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:9px 8px;font-size:15px;text-align:center;font-family:inherit;-moz-appearance:textfield}
+.srow input{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:9px 8px;font-size:16px;text-align:center;font-family:inherit;-moz-appearance:textfield}
 .srow input::-webkit-outer-spin-button,.srow input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .srow input:focus{outline:none;border-color:var(--acc)}
 .srow input::placeholder{color:var(--tx3);font-size:13px}
@@ -160,7 +161,7 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:10px 0}
 .kv span:last-child{font-weight:700;font-variant-numeric:tabular-nums}
 .field{display:block;margin:11px 0}
 .field label{display:block;font-size:11px;color:var(--tx3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:5px;font-weight:700}
-.field input,.field textarea,.field select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--tx);border-radius:9px;padding:11px;font-size:15px;font-family:inherit}
+.field input,.field textarea,.field select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--tx);border-radius:9px;padding:11px;font-size:16px;font-family:inherit}
 .field input:focus,.field textarea:focus{outline:none;border-color:var(--acc)}
 
 /* big timer */
@@ -275,9 +276,17 @@ const SESSIONS = {
   },
 
   diaB:{
-    title:'Día B', long:'B — Isquios · Remo · Press militar · Gemelo', mins:'~44 min',
+    title:'Día B', long:'B — Isquios · Remo · Press militar · Gemelo', mins:'~47 min',
     circuito:true, foco:'isquios',
     blocks:[
+      {label:'Calentamiento con movilidad — 3 min de bici y luego esto', rest:20, ex:[
+        {id:'movcal',name:'Movilidad de hombro y espalda alta',sets:2,target:'1 por fila',unit:'seg',mg:{},
+         badges:[['mov','Cuenta como movilidad']],
+         filas:['Roller torácico 60 s','Colgarte de la barra 30–40 s'],
+         notes:['HOT|En 9 semanas registraste movilidad 0 días de 7. No es falta de voluntad: era una tarea suelta sin lugar en tu día. Ahora vive aquí, dentro del calentamiento.',
+                'Roller cruzado bajo la espalda alta, manos en la nuca, deja caer la cabeza. Luego cuélgate relajado de la barra.',
+                'Palomearlo marca el día como "movilidad hecha".']}
+      ]},
       {label:'CIRCUITO · 3 rondas · 20–30 s entre ejercicios', rest:30, ex:[
         {id:'rdl',name:'1. Peso muerto rumano con mancuernas',sets:3,target:'8–10',unit:'reps',mg:{isquios:1},
          badges:[['tec','Rango completo']],
@@ -332,7 +341,7 @@ const SESSIONS = {
          notes:['Rango completo arriba. Costillas abajo.']}
       ]},
       {label:'Cierre — opcional si vas justo de tiempo', rest:20, ex:[
-        {id:'facepull',name:'Face pull con polea o banda',sets:4,target:'myo-reps',unit:'reps',mg:{espalda:.25,hombro:.5},
+        {id:'facepull',name:'Face pull — myo-reps',sets:4,target:'myo-reps',unit:'reps',mg:{espalda:.25,hombro:.5},
          badges:[['myo','Myo-reps'],['mov','Salud de hombro']],alert:'myo',myo:true,opcional:true,
          filas:['Activación 15–20','Mini 5–6','Mini 5–6','Mini 5–6'],
          notes:['HOT|Si solo haces un opcional en la semana, que sea este: atiende tu problema de hombros.',
@@ -342,9 +351,17 @@ const SESSIONS = {
   },
 
   diaD:{
-    title:'Día D', long:'D — Hip thrust · Pull-over · Press plano · Face pull', mins:'~50 min',
+    title:'Día D', long:'D — Hip thrust · Pull-over · Press plano · Face pull', mins:'~53 min',
     circuito:true, foco:'isquios',
     blocks:[
+      {label:'Calentamiento con movilidad — 3 min de bici y luego esto', rest:20, ex:[
+        {id:'movcal2',name:'Movilidad de hombro y espalda alta',sets:2,target:'1 por fila',unit:'seg',mg:{},
+         badges:[['mov','Cuenta como movilidad']],
+         filas:['Roller torácico 60 s','Colgarte de la barra 30–40 s'],
+         notes:['HOT|En 9 semanas registraste movilidad 0 días de 7. No es falta de voluntad: era una tarea suelta sin lugar en tu día. Ahora vive aquí, dentro del calentamiento.',
+                'Roller cruzado bajo la espalda alta, manos en la nuca, deja caer la cabeza. Luego cuélgate relajado de la barra.',
+                'Palomearlo marca el día como "movilidad hecha".']}
+      ]},
       {label:'CIRCUITO · 3 rondas · 20–30 s entre ejercicios', rest:30, ex:[
         {id:'hipthrust',name:'1. Hip thrust con mancuerna sobre banco',sets:3,target:'8–12',unit:'reps',mg:{isquios:1},
          notes:['HOT|Con MANCUERNA, no con barra. Montar la barra te comía 3 minutos.',
@@ -356,7 +373,7 @@ const SESSIONS = {
                 'Brazos casi rectos, el movimiento sale del hombro.']},
         {id:'pressplano',name:'3. Press plano (mancuernas o barra)',sets:3,target:'8–12',unit:'reps',mg:{pecho:1,triceps:.5},
          notes:['Con mancuernas ganas rango; con barra ganas carga. Alterna cada 6 semanas.']},
-        {id:'facepull2',name:'4. Face pull con polea o banda',sets:3,target:'15–20',unit:'reps',mg:{espalda:.5,hombro:1},
+        {id:'facepull2',name:'4. Face pull',sets:3,target:'15–20',unit:'reps',mg:{espalda:.5,hombro:1},
          badges:[['mov','Salud de hombro']],
          notes:['Segunda dosis de la semana. Codos altos, rotación externa, pausa 1 s. Poco peso, mucho control.']}
       ]},
@@ -409,18 +426,22 @@ const PHASES = {
    no desde la rutina de hoy — así una semana de hace dos meses sigue
    contando lo que de verdad hiciste. */
 const RETIRADOS = {
-  curl:      {name:'Curl bíceps con mancuernas',      mg:{biceps:1}},
-  triceps:   {name:'Extensión de tríceps en polea',   mg:{triceps:1}},
-  pallof:    {name:'Pallof press (anti-rotación)',    mg:{core:1}},
-  pullapart: {name:'Pull-apart con banda',            mg:{espalda:.5,hombro:.5}},
-  gemelo2:   {name:'Elevación de talón sentado',      mg:{gemelo:1}},
-  rdl1p:     {name:'Peso muerto rumano a una pierna', mg:{isquios:1}}
+  pullapart: {name:'Pull-apart con banda',            mg:{espalda:.5,hombro:.5}, retirado:true},
+  gemelo2:   {name:'Elevación de talón sentado',      mg:{gemelo:1},  target:'12–15'},
+  rdl1p:     {name:'Peso muerto rumano a una pierna', mg:{isquios:1}, target:'8–10 / pierna'},
+  /* No están en ningún circuito, pero puedes agregarlos cualquier día: */
+  curl:      {name:'Curl bíceps con mancuernas',      mg:{biceps:1},  target:'10–12'},
+  triceps:   {name:'Extensión de tríceps en polea',   mg:{triceps:1}, target:'10–12'},
+  pallof:    {name:'Pallof press (anti-rotación)',    mg:{core:1},    target:'10 / lado'},
+  jalon:     {name:'Jalón al pecho',                  mg:{espalda:1,biceps:.5}, target:'8–12'},
+  abduccion: {name:'Abducción de cadera en máquina',  mg:{isquios:.5}, target:'12–15'},
+  crunchpolea:{name:'Crunch en polea',                mg:{core:1},    target:'10–15'}
 };
 const CATALOGO = (function(){
   const c = Object.assign({}, RETIRADOS);
   Object.keys(SESSIONS).forEach(function(sk){
     SESSIONS[sk].blocks.forEach(function(b){ b.ex.forEach(function(x){
-      c[x.id] = { name: x.name.replace(/^\d+\.\s*/,''), mg: x.mg||{}, actual:true };
+      c[x.id] = { name: x.name.replace(/^\d+\.\s*/,''), mg: x.mg||{}, actual:true, target:x.target };
     });});
   });
   return c;
@@ -431,7 +452,7 @@ function seriesHechas(arr){ return (arr||[]).filter(x=>x&&x.d).length; }
 
 const SCHEDULE = {1:'diaA',2:'diaB',3:'cardio',4:'diaC',5:'diaD',6:'caminata',0:'descanso'};
 const DAYNAME = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
-const DAYSHORT = {diaA:'A',diaB:'B',cardio:'Bici',diaC:'C',diaD:'D',caminata:'Caminar',descanso:'Off'};
+const DAYSHORT = {diaA:'A',diaB:'B',cardio:'Cardio',diaC:'C',diaD:'D',caminata:'Caminar',descanso:'Off',repo:'Repo'};
 
 /* ============================================================ STATE */
 const LS='dany_train_v1';
@@ -440,7 +461,12 @@ let viewDate = todayKey();
 let semanaOffset = 0;      // 0 = semana de viewDate, -1 = anterior, +1 = siguiente
 
 function load(){
-  try{const r=localStorage.getItem(LS); if(r) return JSON.parse(r);}catch(e){}
+  try{const r=localStorage.getItem(LS); if(r){
+    const st=JSON.parse(r);
+    Object.keys(st.log||{}).forEach(k=>{ const e=st.log[k];
+      ['bw','bf','cintura','steps'].forEach(f=>{ if(e && typeof e[f]==='number' && !(e[f]>0)) e[f]=null; }); });
+    return st;
+  }}catch(e){}
   return {settings:{start:todayKey(),phaseOverride:null,kneeClearWeeks:0,unidad:'lb'},log:{},seen:{}};
 }
 function save(){ try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){alert('No pude guardar. ¿Estás en modo privado?');} queuePush(); }
@@ -470,7 +496,7 @@ function redondea(n){ return Math.round(n*10)/10; }
    cuando el trabajo se atraviesa. */
 function sesionDe(k){
   const e=S.log[k];
-  if(e && e.ses && (SESSIONS[e.ses] || ['cardio','caminata','descanso'].indexOf(e.ses)>=0)) return e.ses;
+  if(e && e.ses && (SESSIONS[e.ses] || ['cardio','caminata','descanso','repo'].indexOf(e.ses)>=0)) return e.ses;
   return SCHEDULE[parseD(k).getDay()];
 }
 function esProgramado(k){ const e=S.log[k]; return !(e && e.ses); }
@@ -490,7 +516,7 @@ function render(irArriba){
   const scrollPrevio = window.scrollY || window.pageYOffset || 0;
   const activo = document.activeElement;
   const idActivo = activo && activo.dataset ? activo.dataset.campo : null;
-  const d=parseD(viewDate), dow=d.getDay(), key=sesionDe(viewDate), ss=SESSIONS[key];
+  const d=parseD(viewDate), dow=d.getDay(), key=sesionDe(viewDate), ss=sesionObj(viewDate);
   const isToday = viewDate===todayKey();
 
   document.getElementById('ttl').textContent =
@@ -555,59 +581,107 @@ function nSeries(x, ph){ return x.jump ? (PHASES[ph].jumpSets||x.sets) : x.sets;
 
 function renderStrength(key,ss){
   const e=entry(viewDate), ph=phaseFor(viewDate);
+  CTX={};
   let total=0,doneN=0;
-  ss.blocks.forEach(b=>b.ex.forEach(x=>{total+=nSeries(x,ph); const a=e.sets[x.id]||[]; doneN+=a.filter(s=>s&&s.d).length;}));
-  const pct=total?Math.round(doneN/total*100):0;
+  ss.blocks.forEach(b=>b.ex.forEach(x=>{ total+=nSeriesDia(x,viewDate,ph); doneN+=seriesHechas(e.sets[x.id]); }));
+  const pct=total?Math.min(100,Math.round(doneN/total*100)):0;
 
   let h=`<div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:baseline">
-      <div><b style="font-size:15px">${ss.long}</b><div class="tiny">${ss.mins} · calentamiento 6–8 min incluido</div></div>
-      <div style="font-size:20px;font-weight:800;color:${pct===100?'var(--ok)':'var(--acc)'}">${pct}%</div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px">
+      <div><b style="font-size:15px">${esc(ss.long)}</b><div class="tiny">${ss.mins}${e.corto?' · <b style="color:var(--warn)">modo corto: 2 rondas</b>':''}</div></div>
+      <div id="prog-pct" style="font-size:20px;font-weight:800;color:${pct===100?'var(--ok)':'var(--acc)'}">${pct}%</div>
     </div>
-    <div class="pbar"><i style="width:${pct}%"></i></div>
-    <div class="tiny" style="margin-top:7px">${doneN} de ${total} series · RIR 1–3 en casi todo, RIR 0–1 en la última de cada ejercicio</div>
+    <div class="pbar"><i id="prog-bar" style="width:${pct}%"></i></div>
+    <div class="tiny" id="prog-txt" style="margin-top:7px">${doneN} de ${total} series · RIR 1–3, sin llegar al fallo</div>
     <div style="display:flex;align-items:center;gap:8px;margin-top:11px">
-      <span class="tiny" style="flex:1">Unidad de las cargas de hoy</span>
+      <span class="tiny" style="flex:1">Cargas en</span>
       <button class="iconbtn" style="${unidad()==='lb'?'background:var(--acc);color:#04121f;border-color:var(--acc);font-weight:700':''}" onclick="setUnidad('lb')">lb</button>
       <button class="iconbtn" style="${unidad()==='kg'?'background:var(--acc);color:#04121f;border-color:var(--acc);font-weight:700':''}" onclick="setUnidad('kg')">kg</button>
+      <button class="iconbtn" style="${e.corto?'background:var(--warn);color:#1a1200;border-color:var(--warn);font-weight:700':''}" onclick="toggleCorto()">${e.corto?'Corto ✓':'Poco tiempo'}</button>
     </div>
   </div>`;
+
+  // ¿cómo llegas hoy?
+  h+=`<div class="card" style="padding:11px 14px"><div class="tiny" style="margin-bottom:7px">¿Cómo llegas hoy? (energía y sueño)</div>
+    <div style="display:flex;gap:6px">${[1,2,3,4,5].map(n=>`<button class="iconbtn" style="flex:1;${e.energia===n?'background:var(--acc);color:#04121f;border-color:var(--acc);font-weight:700':''}" onclick="setEnergia(${n})">${n}</button>`).join('')}</div>
+    <div class="tiny" style="display:flex;justify-content:space-between;margin-top:4px"><span>1 · agotado</span><span>5 · al 100</span></div>
+    ${(e.energia && e.energia<=2)?`<div class="banner b-warn" style="margin:10px 0 0"><b>Día de energía baja</b>Haz la sesión en modo corto, deja 3 repeticiones en reserva y sáltate los opcionales. Lo que no hagas hoy te lo propongo reponer en la semana. ${e.corto?'':'<br><button class="btn sm" style="margin-top:8px" onclick="toggleCorto()">Activar modo corto</button>'}</div>`:''}
+  </div>`;
+
+  // rotación
+  const rot=siguienteRot(viewDate);
+  if(ROT.indexOf(key)>=0 && rot!==key && !seriesTotalesDia(viewDate)){
+    h+=`<div class="banner b-acc"><b>Por rotación te toca ${DAYSHORT[rot]}</b>Tu último bloque fue ${DAYSHORT[ultimoBloque(viewDate)]||'—'}. Si sigues el calendario, ${DAYSHORT[key]} se repite y ${DAYSHORT[rot]} se queda sin hacer.
+      <button class="btn sm" style="margin-top:9px" onclick="ponSesion('${rot}')">Hacer ${DAYSHORT[rot]} hoy</button></div>`;
+  }
 
   const huerf = Object.keys(e.sets||{}).filter(function(id){
     if(!seriesHechas(e.sets[id])) return false;
     return !ss.blocks.some(b=>b.ex.some(x=>x.id===id));
   });
   if(huerf.length) h+=`<div class="banner b-warn"><b>Registros de otra rutina en este día</b>
-    Este día tiene ${huerf.length} ejercicio(s) que ya no están en la sesión de hoy porque el programa cambió: <b style="display:inline;text-transform:none;letter-spacing:0;font-size:13.5px;color:var(--tx)">${huerf.map(catNombre).join(', ')}</b>.
-    <br><br>No se borraron: siguen guardados y siguen contando en tu volumen semanal y en el informe. Solo no se dibujan aquí.</div>`;
+    Este día tiene ${huerf.length} ejercicio(s) que no están en la sesión de hoy: <b style="display:inline;text-transform:none;letter-spacing:0;font-size:13.5px;color:var(--tx)">${huerf.map(catNombre).join(', ')}</b>.
+    Siguen guardados y cuentan en tu volumen.</div>`;
   h+=controlDia();
+  h+=cardBalance(viewDate, true);
   h+= ss.rodilla
-    ? `<div class="banner b-acc"><b>Calentamiento</b>3 min de bici suave y directo a la sentadilla española. <b style="display:inline;text-transform:none;letter-spacing:0;font-size:13.5px;color:var(--tx)">Los isométricos SON el calentamiento</b> — calientan la rodilla y son la dosis de tendón al mismo tiempo. No los hagas por separado.</div>`
-    : `<div class="banner b-acc"><b>Calentamiento</b>3 min de bici · 2 min de movilidad torácica · 1–2 series de aproximación del primer ejercicio. Total 6 min.</div>`;
-  if(ss.circuito) h+=`<div class="banner b-ok" onclick="showAlert('circuito')" style="cursor:pointer"><b>Cómo se hace el circuito</b>Ejercicio 1 → 20–30 s → 2 → 20–30 s → 3 → 20–30 s → 4 → y vuelves al 1. Tres rondas. <b style="display:inline;text-transform:none;letter-spacing:0;font-size:13.5px;color:var(--tx)">Cada músculo descansa ~6 min</b> entre sus series, sin que tú estés parado. Toca aquí para el detalle.</div>`;
+    ? `<div class="banner b-acc"><b>Calentamiento</b>3 min de cardio suave y directo a la sentadilla española. Los isométricos SON el calentamiento.</div>`
+    : '';
+  if(ss.circuito) h+=`<div class="banner b-ok" onclick="showAlert('circuito')" style="cursor:pointer"><b>Cómo se hace el circuito</b>1 → 20–30 s → 2 → 20–30 s → 3 → 20–30 s → 4 → y vuelves al 1. Cada músculo descansa ~6 min entre sus series. Toca para el detalle.</div>`;
 
   if(ss.rodilla){
     const kn=e.knee;
-    h+=`<div class="banner ${kn===null?'b-warn':(kn<=3?'b-ok':'b-bad')}" onclick="openKnee()" style="cursor:pointer">
-      <b>Dolor de rodilla</b>${kn===null?'Registra cuánto te duele la rodilla derecha ANTES de entrenar. 0 = nada. Toca aquí.':'Hoy: '+kn+'/10 — '+kneeDesc(kn)+' '+kneeAdvice(kn)}</div>`;
+    h+=`<div class="banner ${kn===null||kn===undefined?'b-warn':(kn<=3?'b-ok':'b-bad')}" onclick="openKnee()" style="cursor:pointer">
+      <b>Dolor de rodilla</b>${(kn===null||kn===undefined)?'Registra cuánto te duele la rodilla derecha ANTES de entrenar. 0 = nada. Toca aquí.':'Hoy: '+kn+'/10 — '+kneeDesc(kn)+' '+kneeAdvice(kn)}</div>`;
   }
   if(ss.impacto){
     h+=`<div class="banner b-pur"><b>Fase de impacto ${ph} · semanas ${PHASES[ph].w}</b>${PHASES[ph].jump}<br><b style="display:inline;text-transform:none;letter-spacing:0;font-size:13.5px;color:var(--tx)">Dosis: ${PHASES[ph].jumpDose}</b></div>`;
   }
 
-  ss.blocks.forEach((b,bi)=>{
+  ss.blocks.forEach(b=>{
     h+=`<div class="blk-lbl">${b.label}</div>`;
-    b.ex.forEach(x=>h+=renderEx(x,e,b.rest,ph));
+    b.ex.forEach(x=>h+=renderEx(x,e,b.rest,ph,{extra:!!b.extra}));
   });
-
-  h+=`<div class="sec-t">Cierre</div>
-  <div class="card"><div class="muted">Estiramiento ligero 3–5 min de lo que trabajaste. No sustituye tu rutina diaria de movilidad de 9 min.</div>
-  <button class="btn ghost sm" onclick="openMob()">Abrir rutina de movilidad</button></div>`;
+  h+=`<button class="btn ghost sm" onclick="openAgregar()">+ Agregar un ejercicio a hoy</button>`;
 
   h+=`<div class="sec-t">Notas de hoy</div>
   <div class="card"><div class="field"><textarea rows="3" placeholder="Cómo te sentiste, molestias, ajustes…" oninput="setNote(this.value)">${esc(e.notes||'')}</textarea></div>
   ${camposCuerpo(e)}</div>`;
   return h;
+}
+
+function seriesTotalesDia(k){ const e=S.log[k]; if(!e||!e.sets) return 0; return Object.keys(e.sets).reduce((a,id)=>a+seriesHechas(e.sets[id]),0); }
+
+/* Tarjeta de balance semanal: lo hecho + lo planeado contra la meta, y qué agregar. */
+function cardBalance(k, conSugerencias){
+  const hoy=todayKey(); const sem=diasSemana(k);
+  if(sem[6] < hoy) return '';                                    // semana ya cerrada
+  const b=balanceSemana(k);
+  const grupos=['cuadriceps','isquios','espalda','pecho','hombro'];
+  const fila=g=>{
+    const x=b[g], pct=Math.min(100,Math.round(x.proy/x.meta*100)), pctH=Math.min(100,Math.round(x.hecho/x.meta*100));
+    const col= x.proy>=x.meta?'var(--ok)':(x.proy>=x.min?'var(--warn)':'var(--bad)');
+    return `<div style="margin:6px 0"><div style="display:flex;justify-content:space-between;font-size:12.5px"><span>${MG[g]}</span>
+      <span style="font-variant-numeric:tabular-nums;color:var(--tx2)">${x.hecho} hechas + ${x.pend} planeadas / ${x.meta}</span></div>
+      <div class="bar" style="position:relative"><i style="width:${pct}%;background:${col};opacity:.45"></i><i style="position:absolute;left:0;top:0;width:${pctH}%;background:${col}"></i></div></div>`;
+  };
+  let sug='';
+  if(conSugerencias && k>=hoy){
+    const L=sugerencias(k);
+    if(L.length){
+      sug=`<div class="sec-t" style="margin-top:12px">Para cerrar la semana, agrega hoy</div>`+
+        L.map(o=>`<div class="opcion" style="cursor:default"><div class="opcion-h"><span class="opcion-n">${esc(catNombre(o.id))}</span>
+          <button class="iconbtn" onclick="agregarExtra('${o.id}')">+ Agregar</button></div>
+          <div class="opcion-t">Te faltan ~${o.falta} series de ${MG[o.g].toLowerCase()} esta semana aunque hagas todo lo planeado. 3 series ≈ 6 min extra.</div></div>`).join('');
+    }
+  }
+  const bajoMin=grupos.filter(g=>b[g].proy<b[g].min);
+  return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center">
+      <b style="font-size:13.5px">Balance de la semana</b><span class="tiny">barra clara = planeado</span></div>
+    ${grupos.map(fila).join('')}
+    ${bajoMin.length?`<div class="tiny" style="color:var(--bad);margin-top:6px">Debajo del mínimo para mantener: ${bajoMin.map(g=>MG[g]).join(', ')}. Ahí sí se pierde músculo si se repite varias semanas.</div>`:''}
+    ${sug}
+  </div>`;
 }
 
 /* Barra para mover la sesión del día cuando la vida se atraviesa. */
@@ -619,8 +693,177 @@ function controlDia(){
   </div>`;
 }
 
-const TODAS=[['diaA','Circuito A'],['diaB','Circuito B'],['cardio','Intervalos + movilidad'],
-             ['diaC','Circuito C'],['diaD','Circuito D'],['caminata','Caminata larga'],['descanso','Descanso']];
+const TODAS=[['diaA','Circuito A'],['diaB','Circuito B'],['diaC','Circuito C'],['diaD','Circuito D'],
+             ['repo','Reposición automática (lo que te falta)'],
+             ['cardio','Cardio + movilidad'],['caminata','Caminata larga'],['descanso','Descanso']];
+
+
+/* ============================================================ FLEXIBILIDAD
+   Tu semana real no se parece al calendario: en 10 semanas promediaste ~2.2
+   sesiones de 4. Este bloque hace que eso no te cueste volumen: mide lo que
+   llevas, proyecta lo que falta y te propone cómo reponerlo. */
+
+const ROT = ['diaA','diaB','diaC','diaD'];
+const PRIORIDAD = {cuadriceps:3,isquios:3,espalda:3,pecho:3,hombro:2,triceps:1,biceps:1,gemelo:1,core:1};
+const PREF = {
+  cuadriceps:['extrod','prensa','bulgara'],
+  isquios:['curlfem','rdl','hipthrust','abduccion'],
+  espalda:['jalon','remopolea','remomanc','dominada','pullover'],
+  pecho:['pressplano','pressinc','fondos'],
+  hombro:['lateral','pressmil','arnold','facepull2'],
+  triceps:['triceps'], biceps:['curl'], gemelo:['gemelo1','gemelo2'], core:['rueda','pallof','crunchpolea']
+};
+const NO_AGREGABLE = ['esp1','esp2','salto1','salto2','movcal','movcal2'];
+const RODILLA_IDS = ['prensa','bulgara','extrod'];
+const MANCUERNA_PAR = ['pressinc','pressmil','arnold','bulgara','rdl','pressplano','curl','lateral'];
+
+/* Mantenimiento: con la intensidad intacta, ~1/3 del volumen conserva músculo
+   y fuerza por meses (Spiering 2021). Debajo de eso sí se pierde. */
+function minMant(g){ return Math.max(1, Math.round(MG_TARGET[g]/3)); }
+
+function baseDe(id){
+  let b=null;
+  Object.keys(SESSIONS).forEach(sk=>SESSIONS[sk].blocks.forEach(bl=>bl.ex.forEach(x=>{ if(x.id===id && !b) b=x; })));
+  return b;
+}
+/* Definición de cualquier ejercicio del catálogo, lista para dibujarse. */
+function defEj(id){
+  const base=baseDe(id), c=CATALOGO[id]||{name:id,mg:{}};
+  if(base){
+    const d=Object.assign({}, base);
+    d.name = base.name.replace(/^\d+\.\s*/,'');
+    delete d.opcional;
+    return d;
+  }
+  return {id:id, name:c.name, sets:3, target:c.target||'8–12', unit:'reps', mg:c.mg||{}, notes:[], badges:[]};
+}
+function principal(id){
+  const mg=catMg(id); let g=null, v=0;
+  Object.keys(mg).forEach(k=>{ if(mg[k]>v){ v=mg[k]; g=k; } });
+  return g;
+}
+
+/* La sesión de un día ya con tus cambios: reposición, ejercicios cambiados y agregados. */
+function sesionObj(k){
+  const key=sesionDe(k), e=S.log[k]||{};
+  let ss=null;
+  if(key==='repo'){
+    const ids=(e.repo||[]);
+    const rod=ids.some(i=>RODILLA_IDS.indexOf(i)>=0);
+    ss={title:'Reposición', long:'Reposición — lo que te faltaba esta semana', mins:'~'+(12+ids.length*8)+' min',
+        circuito:true, rodilla:rod, blocks:[]};
+    if(rod) ss.blocks.push({label:'Antes del circuito — tendón', rest:45, ex:[defEj('esp1')]});
+    ss.blocks.push({label:'CIRCUITO DE REPOSICIÓN · 3 rondas · 20–30 s entre ejercicios', rest:30, ex:ids.map(defEj)});
+  } else if(SESSIONS[key]) {
+    ss=Object.assign({}, SESSIONS[key]);
+    ss.blocks = SESSIONS[key].blocks.map(b=>Object.assign({}, b, {
+      ex: b.ex.map(x=> (e.swap && e.swap[x.id]) ? Object.assign(defEj(e.swap[x.id]), {_orig:x.id}) : x)
+    }));
+  }
+  if(ss && e.extra && e.extra.length)
+    ss.blocks = ss.blocks.concat([{label:'Agregados hoy — series rectas, descanso 90 s', rest:90, extra:true, ex:e.extra.map(defEj)}]);
+  return ss;
+}
+function ejerciciosDelDia(k){
+  const ss=sesionObj(k); if(!ss) return [];
+  const out=[]; ss.blocks.forEach(b=>b.ex.forEach(x=>out.push(x)));
+  return out;
+}
+function enCircuito(x){ return !x.jump && x.unit!=='seg' && !x.myo; }
+function nSeriesDia(x, k, ph){
+  const e=S.log[k]||{};
+  let n = x.jump ? (PHASES[ph||phaseFor(k)].jumpSets||x.sets) : x.sets;
+  if(e.corto && enCircuito(x)) n=Math.max(1,n-1);
+  n += (e.plus && e.plus[x.id]) || 0;
+  return n;
+}
+
+/* ---------- volumen ---------- */
+function volDia(k){
+  const e=S.log[k], v={}; if(!e||!e.sets) return v;
+  Object.keys(e.sets).forEach(id=>{
+    const n=seriesHechas(e.sets[id]); if(!n) return;
+    const mg=catMg(id); Object.keys(mg).forEach(g=>v[g]=(v[g]||0)+n*mg[g]);
+  });
+  return v;
+}
+function volPlan(k){
+  const v={}; const ph=phaseFor(k);
+  ejerciciosDelDia(k).forEach(x=>{
+    const n=nSeriesDia(x,k,ph); const mg=x.mg||{};
+    Object.keys(mg).forEach(g=>v[g]=(v[g]||0)+n*mg[g]);
+  });
+  return v;
+}
+function lunesK(k){ const d=parseD(k); d.setDate(d.getDate()-((d.getDay()+6)%7)); return ymd(d); }
+function diasSemana(k){
+  const m=parseD(lunesK(k)), out=[];
+  for(let i=0;i<7;i++){ const x=new Date(m); x.setDate(m.getDate()+i); out.push(ymd(x)); }
+  return out;
+}
+/* hecho = lo registrado; pend = lo que todavía está planeado de hoy en adelante */
+function balanceSemana(k, excluir){
+  const hoy=todayKey(), hecho={}, pend={};
+  diasSemana(k).forEach(d=>{
+    const vd=volDia(d), tiene=Object.keys(vd).length>0;
+    Object.keys(vd).forEach(g=>hecho[g]=(hecho[g]||0)+vd[g]);
+    if(d<hoy || d===excluir) return;
+    const vp=volPlan(d);
+    Object.keys(vp).forEach(g=>{ const r=vp[g]-(tiene?(vd[g]||0):0); if(r>0) pend[g]=(pend[g]||0)+r; });
+  });
+  const res={};
+  Object.keys(MG).forEach(g=>{
+    const h=Math.round((hecho[g]||0)*10)/10, p=Math.round((pend[g]||0)*10)/10, t=MG_TARGET[g];
+    res[g]={hecho:h, pend:p, proy:h+p, meta:t, min:minMant(g), falta:Math.max(0, Math.round((t-(h+p))*10)/10)};
+  });
+  return res;
+}
+function mejorEjercicioPara(g, ocupados){
+  const l=PREF[g]||[];
+  for(const id of l) if(!ocupados.has(id) && CATALOGO[id]) return id;
+  return null;
+}
+/* Qué agregarle a un día concreto para cerrar el hueco de la semana. */
+function sugerencias(k){
+  const b=balanceSemana(k), ayer=musculosDelDia(diaAntes(k,1));
+  const ocupados=new Set(ejerciciosDelDia(k).map(x=>x.id));
+  const cand=Object.keys(MG).filter(g=>b[g].falta>=2)
+    .sort((a,c)=>(PRIORIDAD[c]*b[c].falta)-(PRIORIDAD[a]*b[a].falta));
+  const out=[];
+  for(const g of cand){
+    if(out.length>=2) break;
+    if((ayer[g]||0)>=5) continue;                       // ayer le diste fuerte: no hoy
+    const id=mejorEjercicioPara(g, ocupados); if(!id) continue;
+    out.push({g:g, falta:b[g].falta, id:id}); ocupados.add(id);
+  }
+  return out;
+}
+
+/* ---------- rotación ----------
+   Con frecuencia irregular, seguir el calendario repite unos bloques y abandona
+   otros. La rotación A→B→C→D garantiza que los cuatro reciban lo mismo. */
+function ultimoBloque(antesDe){
+  const ks=Object.keys(S.log).filter(k=>k<antesDe && Object.keys(volDia(k)).length).sort().reverse();
+  for(const k of ks){ const p=S.log[k].prog||sesionDe(k); if(ROT.indexOf(p)>=0) return p; }
+  return null;
+}
+function siguienteRot(k){ const u=ultimoBloque(k); return u ? ROT[(ROT.indexOf(u)+1)%4] : 'diaA'; }
+
+/* ---------- sesión de reposición ---------- */
+function generarRepo(k){
+  const b=balanceSemana(k, k), ayer=musculosDelDia(diaAntes(k,1));
+  const cand=Object.keys(MG).filter(g=>b[g].falta>=1.5 && (ayer[g]||0)<5)
+    .sort((a,c)=>(PRIORIDAD[c]*b[c].falta)-(PRIORIDAD[a]*b[a].falta)).slice(0,6);
+  const ocup=new Set(), ids=[];
+  cand.forEach(g=>{ const id=mejorEjercicioPara(g,ocup); if(id){ ids.push(id); ocup.add(id); } });
+  // orden de circuito: pierna → jalón → empuje → resto, para que no compitan
+  const tipo=id=>{ const g=principal(id);
+    return (g==='cuadriceps'||g==='isquios')?0:(g==='espalda'||g==='biceps')?1:(g==='pecho'||g==='hombro'||g==='triceps')?2:3; };
+  const grupos=[[],[],[],[]]; ids.forEach(id=>grupos[tipo(id)].push(id));
+  const out=[]; let quedan=true;
+  while(quedan){ quedan=false; for(const gr of grupos){ if(gr.length){ out.push(gr.shift()); quedan=true; } } }
+  return out;
+}
 
 /* ============================================================ CONSEJO DE CAMBIO
    Mira qué músculos grandes trabajaste en las últimas 48 h y evalúa
@@ -654,29 +897,32 @@ function musculosDelDia(k){
 function diaAntes(k,n){ const d=parseD(k); d.setDate(d.getDate()-n); return ymd(d); }
 
 function consejoCambio(sk, fecha){
-  if(!SESSIONS[sk]) return {n:'bien', t:sk==='descanso'?'Descanso. Siempre es una opción válida.'
+  if(sk==='repo'){
+    const ids=generarRepo(fecha);
+    return ids.length ? {n:'bien', t:'Armaría un circuito con lo que te falta esta semana: '+ids.map(catNombre).join(', ')+'.'}
+                      : {n:'bien', t:'Esta semana no te falta volumen relevante. Mejor haz el bloque que te toca en la rotación.'};
+  }
+  if(!SESSIONS[sk]) return {n:'bien', t:sk==='descanso'?'Descanso. Siempre es una opción válida, sobre todo si llegas cansado.'
                                      :(sk==='caminata'?'Caminata. No interfiere con nada.'
-                                     :'Cardio en bici. No compite con la fuerza si no vas a hacer pierna hoy.')};
-  const hoy=musculosDe(sk);
-  const ayer=musculosDelDia(diaAntes(fecha,1));
-  const antier=musculosDelDia(diaAntes(fecha,2));
-  const choqueAyer=[], choqueAntier=[];
-  const UMBRAL = 2;   // dos series o más de un grupo grande ya dejan huella al día siguiente
-  GRANDES.forEach(function(g){
-    if((hoy[g]||0)>=UMBRAL){
-      if((ayer[g]||0)>=UMBRAL) choqueAyer.push(MG[g]);
-      else if((antier[g]||0)>=UMBRAL) choqueAntier.push(MG[g]);
-    }
+                                     :'Cardio (elíptica o bici). No compite con la fuerza del día siguiente.')};
+  const hoy=musculosDe(sk), ayer=musculosDelDia(diaAntes(fecha,1));
+  const rojo=[], amarillo=[];
+  ['cuadriceps','isquios','pecho','espalda','hombro'].forEach(function(g){
+    const h=hoy[g]||0, a=ayer[g]||0;
+    if(h<3) return;
+    if(a>=5) rojo.push(MG[g]);                                        // ayer le diste mucho volumen
+    else if(a>=3 && (g==='cuadriceps'||g==='isquios')) amarillo.push(MG[g]);
   });
-  if(choqueAyer.length)
-    return {n:'mal', t:'Ayer ya cargaste '+choqueAyer.join(' y ').toLowerCase()+'. A 24 h todavía no recupera el rendimiento: vas a mover menos peso y el estímulo se desperdicia.'};
-  if(choqueAntier.length)
-    return {n:'ojo', t:'Hace 48 h trabajaste '+choqueAntier.join(' y ').toLowerCase()+'. Ya es aceptable, pero si puedes esperar un día más, mejor.'};
-  return {n:'bien', t:'No choca con lo de los últimos dos días.'};
+  if(rojo.length)
+    return {n:'mal', t:'Ayer le diste '+rojo.join(' y ').toLowerCase()+' 5 series o más. A 24 h, con ese volumen, todavía no recupera el rendimiento: moverías menos peso.'};
+  if(amarillo.length)
+    return {n:'ojo', t:'Repites '+amarillo.join(' y ').toLowerCase()+' a 24 h con volumen moderado. Aceptable si llegas bien; si no, mejor otro bloque.'};
+  return {n:'bien', t:'No choca con lo de ayer.'};
 }
 
 function openCambiar(){
-  const act=sesionDe(viewDate), d=parseD(viewDate);
+  const act=sesionDe(viewDate), d=parseD(viewDate), rot=siguienteRot(viewDate);
+  const en=(S.log[viewDate]||{}).energia;
   const ICONO={bien:'✓',ojo:'!',mal:'✕'};
   const COLOR={bien:'var(--ok)',ojo:'var(--warn)',mal:'var(--bad)'};
   let b='';
@@ -685,7 +931,7 @@ function openCambiar(){
     const c=consejoCambio(k, viewDate);
     b+=`<div class="opcion" onclick="ponSesion('${k}')">
       <div class="opcion-h">
-        <span class="opcion-n">${n}${k===SCHEDULE[d.getDay()]?' · programada':''}${k===act?' · activa':''}</span>
+        <span class="opcion-n">${n}${k===SCHEDULE[d.getDay()]?' · programada':''}${k===rot?' · <span style="color:var(--acc)">te toca en la rotación</span>':''}${k===act?' · activa':''}</span>
         <span class="opcion-b" style="background:${COLOR[c.n]}">${ICONO[c.n]}</span>
       </div>
       <div class="opcion-t">${esc(c.t)}</div>
@@ -694,13 +940,19 @@ function openCambiar(){
   openSheet(`<h3>¿Qué entreno hoy?</h3>
   <div class="tiny" style="margin-bottom:12px">${DAYNAME[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}. Cambia solo este día; el resto de la semana no se toca.</div>
   <div class="tiny" style="margin-bottom:10px"><span style="color:var(--ok)">✓</span> sin choque · <span style="color:var(--warn)">!</span> aceptable · <span style="color:var(--bad)">✕</span> mala idea hoy</div>
+  ${(en && en<=2)?'<div class="banner b-warn"><b>Llegas con energía baja</b>Cuando el cansancio es general (no de un músculo), ninguna letra lo arregla. Opciones honestas: descanso, caminata, o tu bloque en modo corto (2 rondas, RIR 3).</div>':''}
   ${b}
   ${esProgramado(viewDate)?'':'<button class="btn ghost sm" onclick="ponSesion(null)">Volver a lo programado</button>'}
-  <div class="banner b-acc" style="margin-top:14px"><b>Cómo se calcula</b>Mira qué grupos grandes cargaste ayer y antier — usando lo que <b style="display:inline;text-transform:none;letter-spacing:0;font-size:13.5px;color:var(--tx)">realmente registraste</b>, no lo que estaba planeado. A 24 h el rendimiento del mismo músculo todavía no vuelve a la línea base; a 48 h sí.</div>
+  <div class="banner b-acc" style="margin-top:14px"><b>Cómo se calcula</b>Usa lo que <b style="display:inline;text-transform:none;letter-spacing:0;font-size:13.5px;color:var(--tx)">realmente registraste ayer</b>. Rojo solo si ayer le diste 5 series o más al mismo grupo. Amarillo si repites pierna con 3–4 series. Sin llegar al fallo, la recuperación ocurre en 24–48 h, y es similar en tren superior e inferior — por eso 3 series de espalda o pecho en días seguidos no se marcan.</div>
   <button class="btn ghost" onclick="closeModal()">Cerrar</button>`);
 }
 function ponSesion(k){
   const e=entry(viewDate);
+  if(k==='repo'){
+    const ids=generarRepo(viewDate);
+    if(!ids.length){ toast('Esta semana no te falta volumen relevante. Haz el bloque de la rotación.'); return; }
+    e.repo=ids;
+  } else delete e.repo;
   e.ses = (k && k!==SCHEDULE[parseD(viewDate).getDay()]) ? k : null;
   stamp(); save(); closeModal(); render();
 }
@@ -781,16 +1033,23 @@ function kneeAdvice(k){
   return 'Alto. Hoy solo isométricos + prensa muy ligera con tempo. Sin saltos ni búlgara. Si sigue así 2 semanas, agenda con tu médico de rehabilitación.';
 }
 
-function renderEx(x,e,rest,ph){
+let CTX={};
+const ABIERTOS=new Set();
+function renderEx(x,e,rest,ph,opt){
+  opt=opt||{};
+  CTX[x.id]={x:x,rest:rest,ph:ph,opt:opt};
   const arr=e.sets[x.id]||[];
-  const allDone = arr.length>=x.sets && arr.slice(0,x.sets).every(s=>s&&s.d);
+  const nS = nSeriesDia(x, viewDate, ph);
+  const allDone = nS>0 && arr.length>=nS && arr.slice(0,nS).every(s=>s&&s.d);
   const prev=prevFor(x.id);
-  const nS = nSeries(x, ph);
-  // En los saltos la dosis YA trae el número de series; no lo repitas.
-  const linea = x.jump ? PHASES[ph].jumpDose : (x.sets + ' × ' + x.target);
+  const extraS=(e.plus&&e.plus[x.id])||0;
+  const linea = x.jump ? PHASES[ph].jumpDose : (nS + ' × ' + x.target + (extraS?' (incluye +'+extraS+')':''));
+  const par = MANCUERNA_PAR.indexOf(x.id)>=0;
 
   let bd='';
   (x.badges||[]).forEach(b=>bd+=`<span class="bdg ${b[0]}">${b[1]}</span>`);
+  if(x._orig) bd+=`<span class="bdg tec">Cambiado por ti</span>`;
+  if(opt.extra) bd+=`<span class="bdg myo">Agregado</span>`;
 
   let notes='';
   (x.notes||[]).forEach(n=>{
@@ -798,18 +1057,26 @@ function renderEx(x,e,rest,ph){
     notes+=`<p class="note ${hot?'hot':''}">${esc(hot?n.slice(4):n)}</p>`;
   });
 
-  let rows=`<div class="shead"><div></div><div>${x.jump?'Qué toca':(x.unit==='seg'?'Seg / nivel':'Peso ('+unidad()+')')}</div><div>${x.unit==='seg'?'—':'Reps'}</div><div>OK</div></div>`;
+  const colW = x.jump?'Qué toca':(x.unit==='seg'?'Seg / nivel':'Peso ('+unidad()+(par?' c/u':'')+')');
+  let rows=`<div class="shead"><div></div><div>${colW}</div><div>${x.unit==='seg'?'—':'Reps'}</div><div>OK</div></div>`;
   for(let i=0;i<nS;i++){
     const s=arr[i]||{};
+    const phW = x.jump?esc((PHASES[ph].jumpFilas||[])[i]||''):(x.filas?esc(x.filas[i]||''):(prev&&prev[i]?esc(String(prev[i].w??'')):'—'));
     rows+=`<div class="srow">
       <div class="sn">${i+1}</div>
-      <input data-campo="${x.id}-${i}-w" type="${x.unit==='seg'?'text':'number'}" step="0.5" inputmode="${x.unit==='seg'?'text':'decimal'}" placeholder="${x.jump?esc((PHASES[ph].jumpFilas||[])[i]||''):(x.filas?esc(x.filas[i]||''):(prev&&prev[i]?esc(String(prev[i].w??'')):'—'))}" value="${esc(String(s.w??''))}" oninput="setSet('${x.id}',${i},'w',this.value)">
+      <input data-campo="${x.id}-${i}-w" type="${x.unit==='seg'?'text':'number'}" step="0.5" inputmode="${x.unit==='seg'?'text':'decimal'}" placeholder="${phW}" value="${esc(String(s.w??''))}" oninput="setSet('${x.id}',${i},'w',this.value)">
       <input data-campo="${x.id}-${i}-r" type="number" inputmode="numeric" placeholder="${prev&&prev[i]?esc(String(prev[i].r??'')):'—'}" value="${esc(String(s.r??''))}" oninput="setSet('${x.id}',${i},'r',this.value)" ${x.unit==='seg'?'disabled style="opacity:.3"':''}>
       <div class="sdone ${s.d?'on':''}" onclick="toggleSet('${x.id}',${i},${rest})">✓</div>
     </div>`;
   }
+  const herramientas = (x.jump || x.unit==='seg') ? '' : `<div class="row3" style="margin-top:8px">
+      <button class="btn ghost sm" style="margin:0" onclick="masSerie('${x.id}',1)">+ serie</button>
+      <button class="btn ghost sm" style="margin:0;${extraS?'':'opacity:.35'}" ${extraS?'':'disabled'} onclick="masSerie('${x.id}',-1)">− serie</button>
+      ${opt.extra ? `<button class="btn ghost sm" style="margin:0" onclick="quitarExtra('${x.id}')">Quitar</button>`
+                  : `<button class="btn ghost sm" style="margin:0" onclick="openCambiarEj('${x._orig||x.id}')">Cambiar</button>`}
+    </div>`;
 
-  return `<div class="ex ${allDone?'done':''} ${x.opcional?'opcional':''}" id="ex-${x.id}">
+  return `<div class="ex ${allDone?'done':''} ${x.opcional?'opcional':''} ${ABIERTOS.has(x.id)?'open':''}" id="ex-${x.id}">
     <div class="ex-h" onclick="toggleOpen('${x.id}')">
       <div class="ex-n">
         <div class="nm">${esc(x.name)}</div>
@@ -822,10 +1089,90 @@ function renderEx(x,e,rest,ph){
     <div class="ex-b">
       ${notes}
       ${x.jump?`<p class="note hot">Fase ${ph}: ${esc(PHASES[ph].jump)}</p>`:''}
+      ${par?'<p class="note">Anota el peso de <b>una</b> mancuerna, no la suma de las dos.</p>':''}
       <div class="sets">${rows}</div>
+      ${herramientas}
       <button class="btn ghost sm" onclick="startRest(${rest})">Descanso ${fmt(rest)}</button>
     </div>
   </div>`;
+}
+
+/* Redibuja solo una tarjeta y la barra de progreso: así la pantalla no brinca. */
+function refrescarEx(id){
+  const c=CTX[id], el=document.getElementById('ex-'+id);
+  if(!c || !el){ render(); return; }
+  const tmp=document.createElement('div');
+  tmp.innerHTML=renderEx(c.x, entry(viewDate), c.rest, c.ph, c.opt);
+  el.replaceWith(tmp.firstElementChild);
+  refrescarProgreso();
+}
+function refrescarProgreso(){
+  const ss=sesionObj(viewDate); if(!ss) return;
+  const e=entry(viewDate), ph=phaseFor(viewDate); let total=0, done=0;
+  ss.blocks.forEach(b=>b.ex.forEach(x=>{ total+=nSeriesDia(x,viewDate,ph); done+=seriesHechas(e.sets[x.id]); }));
+  const pct=total?Math.min(100,Math.round(done/total*100)):0;
+  const a=document.getElementById('prog-pct'), b=document.getElementById('prog-bar'), t=document.getElementById('prog-txt');
+  if(a){ a.textContent=pct+'%'; a.style.color=pct===100?'var(--ok)':'var(--acc)'; }
+  if(b) b.style.width=pct+'%';
+  if(t) t.textContent=done+' de '+total+' series · RIR 1–3, sin llegar al fallo';
+}
+
+/* ---------- acciones de flexibilidad ---------- */
+function toggleCorto(){ const e=entry(viewDate); e.corto=!e.corto; if(!e.corto) delete e.corto; stamp(); save(); render(); }
+function setEnergia(n){ const e=entry(viewDate); e.energia = (e.energia===n)?null:n; stamp(); save(); render(); }
+function masSerie(id,d){
+  const e=entry(viewDate); if(!e.plus) e.plus={};
+  e.plus[id]=Math.max(0,Math.min(6,(e.plus[id]||0)+d)); if(!e.plus[id]) delete e.plus[id];
+  ABIERTOS.add(id); stamp(); save(); refrescarEx(id);
+}
+function agregarExtra(id){
+  const e=entry(viewDate); if(!e.extra) e.extra=[];
+  if(ejerciciosDelDia(viewDate).some(x=>x.id===id)){ toast('Ese ejercicio ya está en tu sesión de hoy. Usa "+ serie".'); return; }
+  e.extra.push(id); ABIERTOS.add(id); stamp(); save(); closeModal(); render();
+  toast(catNombre(id)+' agregado al final de hoy.');
+}
+function quitarExtra(id){
+  const e=entry(viewDate); e.extra=(e.extra||[]).filter(x=>x!==id); if(!e.extra.length) delete e.extra;
+  stamp(); save(); render();
+}
+function openAgregar(){
+  const ocup=new Set(ejerciciosDelDia(viewDate).map(x=>x.id));
+  const sug=sugerencias(viewDate).map(o=>o.id);
+  const porG={};
+  Object.keys(CATALOGO).forEach(id=>{
+    if(ocup.has(id) || NO_AGREGABLE.indexOf(id)>=0 || (CATALOGO[id].retirado)) return;
+    if(id==='facepull') return;                         // la versión recta es facepull2
+    const g=principal(id); if(!g) return;
+    (porG[g]=porG[g]||[]).push(id);
+  });
+  const b=balanceSemana(viewDate);
+  let h='';
+  Object.keys(MG).sort((a,c)=>b[c].falta*PRIORIDAD[c]-b[a].falta*PRIORIDAD[a]).forEach(g=>{
+    if(!porG[g]) return;
+    h+=`<div class="sec-t">${MG[g]} <span style="text-transform:none;letter-spacing:0;font-weight:400">· ${b[g].falta?'te faltan ~'+b[g].falta+' series':'meta cubierta'}</span></div>`;
+    porG[g].forEach(id=>{ h+=`<div class="opcion" onclick="agregarExtra('${id}')"><div class="opcion-h"><span class="opcion-n">${esc(catNombre(id))}${sug.indexOf(id)>=0?' · <span style="color:var(--ok)">sugerido</span>':''}</span><span class="iconbtn">+</span></div></div>`; });
+  });
+  openSheet(`<h3>Agregar a hoy</h3><div class="tiny" style="margin-bottom:6px">Se agrega al final, 3 series rectas con 90 s de descanso. Ordenado por lo que más te falta esta semana. Cada ejercicio ≈ 6 min.</div>${h}<button class="btn ghost" onclick="closeModal()">Cerrar</button>`);
+}
+function openCambiarEj(origId){
+  const e=entry(viewDate);
+  const g=principal(origId);
+  const ocup=new Set(ejerciciosDelDia(viewDate).map(x=>x.id));
+  const opciones=Object.keys(CATALOGO).filter(id=>id!==origId && principal(id)===g && !ocup.has(id)
+      && NO_AGREGABLE.indexOf(id)<0 && !CATALOGO[id].retirado && id!=='facepull');
+  const actual=(e.swap&&e.swap[origId])||null;
+  openSheet(`<h3>Cambiar ${esc(catNombre(origId))}</h3>
+    <div class="tiny" style="margin-bottom:10px">Solo hoy. Opciones que trabajan el mismo grupo (${MG[g]||'—'}), para que tu volumen semanal no se mueva.</div>
+    ${opciones.map(id=>`<div class="opcion" onclick="ponSwap('${origId}','${id}')"><div class="opcion-h"><span class="opcion-n">${esc(catNombre(id))}${actual===id?' · activo':''}</span></div></div>`).join('')||'<div class="tiny">No hay otra opción para este grupo en tu catálogo.</div>'}
+    ${actual?`<button class="btn ghost sm" onclick="ponSwap('${origId}',null)">Volver a ${esc(catNombre(origId))}</button>`:''}
+    <div class="banner b-acc" style="margin-top:12px"><b>Ojo con los cambios seguidos</b>Cambiar un día no pasa nada. Cambiar el mismo ejercicio cada semana sí: pierdes la comparación de cargas, que es como sabes si estás progresando.</div>
+    <button class="btn ghost" onclick="closeModal()">Cerrar</button>`);
+}
+function ponSwap(orig,nuevo){
+  const e=entry(viewDate); if(!e.swap) e.swap={};
+  if(nuevo) { e.swap[orig]=nuevo; ABIERTOS.add(nuevo); } else delete e.swap[orig];
+  if(!Object.keys(e.swap).length) delete e.swap;
+  stamp(); save(); closeModal(); render();
 }
 
 function prevFor(id){
@@ -848,12 +1195,12 @@ function prevTxt(a){
 
 function renderCardio(){
   const ph=phaseFor(viewDate), p=PHASES[ph].int, e=entry(viewDate);
-  return controlDia() + `<div class="card">
-    <b style="font-size:15px">Intervalos en bicicleta</b>
+  return controlDia() + cardBalance(viewDate,false) + `<div class="card">
+    <b style="font-size:15px">Intervalos — elíptica, bici reclinada o bici</b>
     <div class="tiny">40–45 min con calentamiento y movilidad · Fase ${ph}, semanas ${PHASES[ph].w}</div>
   </div>
-  <div class="banner b-warn"><b>Por qué bici y no "Tabata" de burpees</b>
-  El Tabata original son 20 s al <b style="display:inline;text-transform:none;letter-spacing:0;font-size:13.5px">170% del VO₂max en cicloergómetro</b> (Tabata 1996). Con burpees o sentadillas con salto la técnica colapsa antes de llegar a esa intensidad, y con tu tendinosis eso es exactamente cómo te lesionas. En bici alcanzas la intensidad real, proteges la rodilla, y evitas el efecto de interferencia con la hipertrofia (que aparece corriendo, no pedaleando — Schumann 2022).</div>
+  <div class="banner b-warn"><b>En la elíptica, la trampa es el impulso</b>
+  Cuando se iguala el esfuerzo, la elíptica da ganancias de VO₂max comparables a la bici. Pero es fácil "flotar" con la inercia: súbele resistencia hasta que en los tramos fuertes <b style="display:inline;text-transform:none;letter-spacing:0;font-size:13.5px">no puedas hablar</b>. Si en las últimas rondas ya no llegas a esa intensidad (te pasó el 7 de sept.), baja una ronda: mejor 3 de calidad que 4 a medias.</div>
   <div class="card">
     <div class="kv"><span>Protocolo de hoy</span><span>${p.name.split('—')[0]}</span></div>
     <div class="kv"><span>Rondas</span><span>${p.rounds}</span></div>
@@ -874,7 +1221,7 @@ function renderCardio(){
 
 function renderWalk(){
   const e=entry(viewDate);
-  return controlDia() + `<div class="card"><b style="font-size:15px">Caminata larga — 45–60 min</b>
+  return controlDia() + cardBalance(viewDate,false) + `<div class="card"><b style="font-size:15px">Caminata larga — 45–60 min</b>
   <div class="tiny">Opcional. No es una sesión de gym: es tu vida social con piernas.</div></div>
   <div class="banner b-ok"><b>Por qué importa más de lo que parece</b>Estás en 3,000–6,000 pasos. El riesgo de muerte prematura en menores de 60 se estabiliza cerca de los 8,000–10,000 pasos/día (Paluch 2022, Lancet Public Health). Es tu palanca más barata y la que menos estás usando. Meta: 8,000, empezando por 7,000 tres semanas.</div>
   <div class="card">
@@ -892,7 +1239,7 @@ function renderWalk(){
 
 function renderRest(){
   const e=entry(viewDate);
-  return controlDia() + `<div class="card"><b style="font-size:15px">Descanso</b>
+  return controlDia() + cardBalance(viewDate,false) + `<div class="card"><b style="font-size:15px">Descanso</b>
   <div class="tiny">Domingo. No entrenes. En déficit calórico la recuperación es la mitad del programa.</div></div>
   <div class="banner b-acc"><b>Lo único de hoy</b>Los 9 minutos de movilidad. La frecuencia importa más que la duración de la sesión — 9 min diarios superan a una hora semanal.</div>
   <button class="btn" onclick="openMob()">Rutina de movilidad (9 min)</button>
@@ -902,7 +1249,11 @@ function renderRest(){
 }
 
 /* ============================================================ ACTIONS */
-function toggleOpen(id){ document.getElementById('ex-'+id).classList.toggle('open'); }
+function toggleOpen(id){
+  const el=document.getElementById('ex-'+id); if(!el) return;
+  el.classList.toggle('open');
+  if(el.classList.contains('open')) ABIERTOS.add(id); else ABIERTOS.delete(id);
+}
 function setSet(exid,i,f,v){
   const e=entry(viewDate); if(!e.sets[exid]) e.sets[exid]=[];
   if(!e.sets[exid][i]) e.sets[exid][i]={};
@@ -926,14 +1277,19 @@ function toggleSet(exid,i,rest){
     }
   }
   if(!now) delete s0.auto;
-  e.sets[exid][i].d=now; stamp(); save();
-  const wasOpen=document.getElementById('ex-'+exid).classList.contains('open');
-  render();
-  if(wasOpen){const el=document.getElementById('ex-'+exid); if(el)el.classList.add('open');}
+  e.sets[exid][i].d=now;
+  if(now && (exid==='movcal'||exid==='movcal2')) e.mob=true;
+  stamp(); save();
+  ABIERTOS.add(exid);
+  refrescarEx(exid);              // solo esa tarjeta: la pantalla no se mueve
   if(now) startRest(rest);
 }
 function setNote(v){ entry(viewDate).notes=v; stamp(); save(); }
-function setF(f,v){ entry(viewDate)[f]= v===''?null:+v; stamp(); save(); }
+function setF(f,v){
+  let n = (v===''||v===null)?null:+v;
+  if(['bw','bf','cintura','steps'].indexOf(f)>=0 && !(n>0)) n=null;   // un 0 no es una medición
+  entry(viewDate)[f]=n; stamp(); save();
+}
 
 /* rest timer */
 let rT=null,rLeft=0;
@@ -1234,6 +1590,17 @@ function openRef(){
     <p class="note">El último bloque de cada sesión es opcional. Si vas justo, ese se cae — no el circuito.</p>
   </div>
 
+  <div class="sec-t">Flexibilidad: cómo usarla</div>
+  <div class="card">
+    <p class="note"><b>Balance de la semana</b> (en cada día): barra fuerte = lo que ya hiciste, barra clara = lo que falta por hacer según tu plan. Si aun haciendo todo no llegas a la meta, te sugiere qué agregar hoy.</p>
+    <p class="note"><b>Poco tiempo:</b> el circuito baja a 2 rondas. Lo que dejes de hacer aparece como pendiente para reponerlo otro día.</p>
+    <p class="note"><b>+ serie / − serie / Cambiar:</b> dentro de cada ejercicio. Cambiar solo ofrece opciones del mismo grupo muscular, para que tu volumen no se mueva.</p>
+    <p class="note"><b>+ Agregar un ejercicio:</b> al final de la sesión. Ya no tienes que anotarlo en las notas: así sí cuenta en tu volumen.</p>
+    <p class="note"><b>Reposición automática:</b> en "Cambiar sesión". Arma un circuito con lo que más te falta esta semana. Ideal para el sábado con tiempo después de una semana corta.</p>
+    <p class="note hot"><b>Rotación:</b> si faltas, no sigas el calendario — haz la siguiente letra. A→B→C→D. La app te avisa cuál toca.</p>
+    <p class="note hot">Una semana mala no te quita lo ganado: con la carga intacta, ~1/3 del volumen mantiene músculo y fuerza por meses (Spiering 2021). Lo que sí cuesta es que se vuelva costumbre.</p>
+  </div>
+
   <div class="sec-t">Cuando la semana no sale como estaba</div>
   <div class="card">
     <p class="note"><b>Cambiar sesión de hoy:</b> hace solo ese día distinto, sin tocar el resto de la semana. Úsalo si quieres intercambiar dos días entre sí.</p>
@@ -1291,7 +1658,10 @@ function exportData(){
    Genera un resumen en Markdown que se guarda junto al JSON en Drive.
    Sirve para pegárselo a Claude y pedir ajustes con datos, no de memoria. */
 
-function nombreEjercicio_(id){ return catNombre(id) + (CATALOGO[id]&&CATALOGO[id].actual?'':' *(fuera del programa actual)*'); }
+function nombreEjercicio_(id){
+  const c=CATALOGO[id]||{};
+  return catNombre(id) + (c.retirado?' *(fuera del programa actual)*':(c.actual?'':' *(fuera de los circuitos)*'));
+}
 function seriesEfectivas_(arr){ return seriesHechas(arr); }
 function cargaKg_(x){ return (typeof x.w==='number') ? aKg(x.w, x.u||'lb') : null; }
 function mejorSerie_(arr){
@@ -1322,7 +1692,7 @@ function informe(){
   L.push('- Días con registro: **'+conDatos.length+'**');
   const retirados=[];
   conDatos.forEach(k=>Object.keys(S.log[k].sets||{}).forEach(id=>{
-    if(seriesHechas(S.log[k].sets[id]) && CATALOGO[id] && !CATALOGO[id].actual && retirados.indexOf(id)<0) retirados.push(id);
+    if(seriesHechas(S.log[k].sets[id]) && CATALOGO[id] && CATALOGO[id].retirado && retirados.indexOf(id)<0) retirados.push(id);
   }));
   if(retirados.length){
     L.push('');
@@ -1339,7 +1709,7 @@ function informe(){
   L.push('|---|---|---|---|---|');
   met.forEach(function(par){
     const campo=par[0], nom=par[1];
-    const pts=conDatos.filter(k=>typeof S.log[k][campo]==='number').map(k=>({k:k,v:S.log[k][campo]}));
+    const pts=conDatos.filter(k=>typeof S.log[k][campo]==='number' && S.log[k][campo]>0).map(k=>({k:k,v:S.log[k][campo]}));
     if(!pts.length){ L.push('| '+nom+' | — | — | — | 0 |'); return; }
     const a=pts[0], b=pts[pts.length-1], dif=b.v-a.v;
     const fmtv = campo==='steps' ? (x=>String(Math.round(x))) : f2;
@@ -1434,6 +1804,47 @@ function informe(){
     L.push('Días por encima de 3/10: **'+altos+'** de '+rod.length+' registrados.');
   }
   L.push('');
+
+  /* ---- semana en curso ---- */
+  const bs=balanceSemana(hoy);
+  L.push('## Semana en curso (desde '+lunesK(hoy)+')');
+  L.push('');
+  L.push('| Grupo | Hechas | Planeadas restantes | Proyección | Meta | Mínimo de mantenimiento |');
+  L.push('|---|---|---|---|---|---|');
+  Object.keys(MG).forEach(g=>{ const x=bs[g];
+    L.push('| '+MG[g]+' | '+x.hecho+' | '+x.pend+' | '+(Math.round(x.proy*10)/10)+' | '+x.meta+' | '+x.min+' |'); });
+  L.push('');
+  const ult4=Object.keys(semanas).sort().slice(-4);
+  if(ult4.length){
+    const prom=ult4.reduce((a,w)=>a+semanas[w].sesiones,0)/ult4.length;
+    L.push('Promedio de sesiones de fuerza en las últimas '+ult4.length+' semanas: **'+(Math.round(prom*10)/10)+'**.');
+    L.push('');
+  }
+
+  /* ---- energía ---- */
+  const ener=conDatos.filter(k=>typeof S.log[k].energia==='number');
+  if(ener.length){
+    L.push('## Energía al llegar (1 agotado – 5 al 100)');
+    L.push('');
+    L.push('| Fecha | Energía | Modo corto |');
+    L.push('|---|---|---|');
+    ener.slice(-20).forEach(k=>L.push('| '+k+' | '+S.log[k].energia+' | '+(S.log[k].corto?'sí':'—')+' |'));
+    L.push('');
+  }
+
+  /* ---- ajustes del día ---- */
+  const ajust=conDatos.filter(k=>S.log[k].extra||S.log[k].swap||S.log[k].plus||S.log[k].repo);
+  if(ajust.length){
+    L.push('## Ajustes hechos sobre la marcha');
+    L.push('');
+    ajust.slice(-20).forEach(k=>{ const e=S.log[k], p=[];
+      if(e.repo) p.push('reposición: '+e.repo.map(catNombre).join(', '));
+      if(e.extra) p.push('agregó: '+e.extra.map(catNombre).join(', '));
+      if(e.swap) p.push('cambió: '+Object.keys(e.swap).map(o=>catNombre(o)+' → '+catNombre(e.swap[o])).join(', '));
+      if(e.plus) p.push('series extra: '+Object.keys(e.plus).map(o=>catNombre(o)+' +'+e.plus[o]).join(', '));
+      L.push('- **'+k+'**: '+p.join(' · ')); });
+    L.push('');
+  }
 
   /* ---- sesiones movidas ---- */
   const movidos=conDatos.filter(k=>S.log[k].ses);
@@ -1530,11 +1941,25 @@ function saneaLog_(log){
         : {});
     });
     const ses = (typeof e.ses==='string' && /^[a-z0-9]{1,12}$/.test(e.ses)
-                 && (SESSIONS[e.ses] || ['cardio','caminata','descanso'].indexOf(e.ses)>=0)) ? e.ses : null;
+                 && (SESSIONS[e.ses] || ['cardio','caminata','descanso','repo'].indexOf(e.ses)>=0)) ? e.ses : null;
     const prog = (typeof e.prog==='string' && /^[a-zA-Z0-9]{1,12}$/.test(e.prog)) ? e.prog : null;
-    out[k]={ sets, knee:num_(e.knee), notes:txt_(e.notes,3000), bw:num_(e.bw), bf:num_(e.bf),
-             cintura:num_(e.cintura), steps:num_(e.steps), mob:(e.mob===true), ses:ses, prog:prog,
+    const idOk = v => typeof v==='string' && /^[a-zA-Z0-9_]{1,24}$/.test(v);
+    const lista = a => Array.isArray(a) ? a.filter(idOk).slice(0,12) : undefined;
+    const plus={}; if(e.plus && typeof e.plus==='object') Object.keys(e.plus).slice(0,30).forEach(id=>{ const n=num_(e.plus[id]); if(idOk(id)&&n>0&&n<=6) plus[id]=Math.round(n); });
+    const swap={}; if(e.swap && typeof e.swap==='object') Object.keys(e.swap).slice(0,30).forEach(id=>{ if(idOk(id)&&idOk(e.swap[id])) swap[id]=e.swap[id]; });
+    const pos = v => { const n=num_(v); return (n!==null && n>0) ? n : null; };
+    const en = num_(e.energia);
+    const o={ sets, knee:num_(e.knee), notes:txt_(e.notes,3000), bw:pos(e.bw), bf:pos(e.bf),
+             cintura:pos(e.cintura), steps:pos(e.steps), mob:(e.mob===true), ses:ses, prog:prog,
              _ts:num_(e._ts)||0 };
+    const ex=lista(e.extra), rp=lista(e.repo);
+    if(ex && ex.length) o.extra=ex;
+    if(rp && rp.length) o.repo=rp;
+    if(Object.keys(plus).length) o.plus=plus;
+    if(Object.keys(swap).length) o.swap=swap;
+    if(e.corto===true) o.corto=true;
+    if(en>=1 && en<=5) o.energia=Math.round(en);
+    out[k]=o;
   });
   return out;
 }
@@ -1593,7 +2018,7 @@ function podar_(log){
   Object.keys(log||{}).forEach(k=>{
     const e=log[k]||{};
     const vacio = !e._ts && !e.knee && !e.notes && !e.bw && !e.bf && !e.cintura
-                  && !e.steps && !e.mob && !e.ses && !Object.keys(e.sets||{}).length;
+                  && !e.steps && !e.mob && !e.ses && !e.extra && !e.energia && !Object.keys(e.sets||{}).length;
     if(!vacio) out[k]=e;
   });
   return out;
